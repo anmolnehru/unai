@@ -42,6 +42,18 @@ Claude Code documents its session paths, but its JSONL record format is internal
 
 See [FORMAT.md](FORMAT.md) for the `.ctxb` layout, common event envelope, exact/bridge modes, and adapter rules.
 
+## Proof of concept and tests
+
+Run the local, dependency-free transfer checks with:
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+The same unit suite runs in GitHub Actions on pushes to `main` and on pull requests. The model proof uses local weights and is kept separate from CI so ordinary contributors do not need to download model files.
+
+For an actual model-to-model handoff, see [poc/README.md](poc/README.md). It runs two small Apache-2.0 instruction models through local Ollama, stores the first model's chat in a `.ctxb`, reloads the common events, and asks the second model to recover a generated fact. A no-context comparison checks that the second model did not already know the fact. The recorded run is in [poc/results/two-model-transfer.json](poc/results/two-model-transfer.json).
+
 ## Repository status
 
 This is an early prototype. Codex capture and Claude Code bridge import are implemented. The exact-state profile is specified for future stack-aware adapters; it is not implemented for open-weight runtimes yet. Next adapters should target known local stacks (for example, a particular checkpoint + tokenizer + chat-template + inference runtime) and only advertise exact continuation when their fingerprints prove compatibility.

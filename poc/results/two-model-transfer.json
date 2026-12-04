@@ -1,0 +1,93 @@
+{
+  "schema": "unai.two-model-poc/v1",
+  "run_at": "2026-12-04T08:59:33.094Z",
+  "runtime": {
+    "name": "Ollama local API",
+    "base_url": "http://127.0.0.1:11434"
+  },
+  "transfer_mode": "bridge",
+  "bundle_id": "6a88b64c-949c-41ad-acea-28438d1925ea",
+  "bundle": {
+    "sha256": "de9dee510b94321d6eee334a4d53d58217aa8b341b018a30231bf3cfdc3c3b1f",
+    "size_bytes": 2463,
+    "event_count": 2,
+    "source_log_sha256": "a4a9639a8dce6f9311cf97babf041179ee3e453d6bffa4f4090348f8f06969c9"
+  },
+  "models": {
+    "source": {
+      "name": "qwen2.5:0.5b",
+      "model": "qwen2.5:0.5b",
+      "digest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+      "size": 397821319,
+      "details": {
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "494.03M",
+        "quantization_level": "Q4_K_M",
+        "context_length": 32768,
+        "embedding_length": 896
+      }
+    },
+    "target": {
+      "name": "smollm2:360m",
+      "model": "smollm2:360m",
+      "digest": "297281b699fc51376006233ca400cd664c4f7b80ed88a47ef084f1e4b089803b",
+      "size": 725566512,
+      "details": {
+        "format": "gguf",
+        "family": "llama",
+        "families": [
+          "llama"
+        ],
+        "parameter_size": "361.82M",
+        "quantization_level": "F16",
+        "context_length": 8192,
+        "embedding_length": 960
+      }
+    }
+  },
+  "transferred_events": [
+    {
+      "role": "user",
+      "text": "We are migrating a project. Remember these exact values: project token is \"FENNEC-7314\" and event store is \"Paper Harbor\". Reply with only the word READY."
+    },
+    {
+      "role": "assistant",
+      "text": "READY"
+    }
+  ],
+  "source_response": "READY",
+  "target_response_with_bundle": "{\n  \"project_token\": \"FENNEC-7314\",\n  \"event_store\": \"Paper Harbor\"\n}",
+  "target_response_without_bundle": "{\n  \"project_token\": \"YOUR_PROJECT_TOKEN\",\n  \"event_store\": \"YOUR_EVENT_STORE\"\n}",
+  "metrics_ns": {
+    "source": {
+      "total_duration": 23877500,
+      "load_duration": 1033083,
+      "prompt_eval_count": 71,
+      "eval_count": 2
+    },
+    "target_with_context": {
+      "total_duration": 236744125,
+      "load_duration": 775667,
+      "prompt_eval_count": 114,
+      "eval_count": 31
+    },
+    "target_without_context": {
+      "total_duration": 237790375,
+      "load_duration": 764250,
+      "prompt_eval_count": 59,
+      "eval_count": 34
+    }
+  },
+  "checks": {
+    "bundle_reopened_and_checksums_valid": true,
+    "source_log_sha256_matches": true,
+    "two_transcript_turns_restored": true,
+    "target_recovered_both_values_from_imported_context": true,
+    "target_baseline_did_not_contain_either_value": true
+  },
+  "passed": true
+}
