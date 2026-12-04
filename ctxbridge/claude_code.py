@@ -113,7 +113,7 @@ def import_to_claude(
     else:
         cwd = str(Path.cwd().resolve())
 
-    root = config_dir.expanduser() if config_dir else Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude"))
+    root = config_dir.expanduser() if config_dir else Path(os.environ.get("CLAUDE_CONFIG_DIR") or (Path.home() / ".claude"))
     project_dir = root / "projects" / _project_slug(cwd)
     project_dir.mkdir(parents=True, exist_ok=True)
     session_id = str(uuid4())

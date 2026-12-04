@@ -181,7 +181,7 @@ def normalize_records(
 
 
 def discover_sessions() -> list[tuple[Path, dict[str, Any]]]:
-    codex_home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
+    codex_home = Path(os.environ.get("CODEX_HOME") or (Path.home() / ".codex"))
     roots = [codex_home / "sessions", codex_home / "archived_sessions"]
     found: list[tuple[Path, dict[str, Any]]] = []
     seen: set[Path] = set()
@@ -194,8 +194,25 @@ def discover_sessions() -> list[tuple[Path, dict[str, Any]]]:
                 if resolved in seen:
                     continue
                 seen.add(resolved)
-                _, records = read_records(path)
-                found.append((path, session_metadata(records)))
+                meta: dict[str, Any] | None = None
+                with path.open("r", encoding="utf-8") as stream:
+                    for line in stream:
+                        try:
+                            record = json.loads(line)
+                        except json.JSONDecodeError:
+                            continue
+                        if not isinstance(record, dict):
+                            continue
+                        if record.get("type") == "session_meta" and isinstance(record.get("payload"), dict):
+                            meta = dict(record["payload"])
+                        elif record.get("type") == "turn_context" and meta is not None:
+                            context = record.get("payload") or {}
+                            if isinstance(context, dict) and context.get("model"):
+                                meta.setdefault("model", context["model"])
+                        elif record.get("type") in {"response_item", "event_msg"}:
+                            break
+                if meta is not None and meta.get("id"):
+                    found.append((path, meta))
             except (OSError, ValueError):
                 continue
     found.sort(key=lambda item: str(item[1].get("timestamp", "")), reverse=True)
