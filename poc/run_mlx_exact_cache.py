@@ -43,7 +43,22 @@ def tree_fingerprint(paths: list[Path], root: Path) -> str:
     return digest.hexdigest()
 
 
-def stack_fingerprints(model_id: str, tokenizer: object, snapshot: Path) -> tuple[dict, dict]:
+def select_device(mx: object, device_name: str) -> dict[str, str]:
+    device_type = mx.DeviceType.gpu if device_name == "gpu" else mx.DeviceType.cpu
+    device = mx.Device(device_type)
+    if not mx.is_available(device):
+        raise RuntimeError(f"MLX {device_name} device is unavailable on this machine")
+    mx.set_default_device(device)
+    info = mx.device_info(device)
+    return {
+        "compute_device": device_name,
+        "compute_backend": str(info.get("architecture") or info.get("device_name") or device_name),
+    }
+
+
+def stack_fingerprints(
+    model_id: str, tokenizer: object, snapshot: Path, device_metadata: dict[str, str],
+) -> tuple[dict, dict]:
     files = [path for path in snapshot.rglob("*") if path.is_file()]
     weights = [path for path in files if path.suffix in {".safetensors", ".npz", ".gguf"}]
     tokenizer_files = [
@@ -78,6 +93,7 @@ def stack_fingerprints(model_id: str, tokenizer: object, snapshot: Path) -> tupl
         "hardware_fingerprint": hashlib.sha256(
             json.dumps(hardware, sort_keys=True, separators=(",", ":")).encode("utf-8")
         ).hexdigest(),
+        **device_metadata,
     }, config
 
 
@@ -92,12 +108,14 @@ def render_user_turn(tokenizer: object, text: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument("--source-device", choices=("cpu", "gpu"), default="gpu")
     parser.add_argument("--bundle-out", type=Path, default=ROOT / "poc/results/mlx-exact-resume.ctxb")
     parser.add_argument("--report", type=Path, default=ROOT / "poc/results/mlx-kv-cache-restore.json")
     args = parser.parse_args()
 
     try:
         from huggingface_hub import snapshot_download
+        import mlx.core as mx
         from mlx_lm import generate, load
         from mlx_lm.models.cache import load_prompt_cache, make_prompt_cache, save_prompt_cache
         from mlx_lm.sample_utils import make_sampler
@@ -111,9 +129,10 @@ def main() -> int:
     seed_prompt = "The exact project handoff token is FENNEC-7314. Reply only with READY."
     followup_prompt = "What is the exact project handoff token from the previous turn? Reply with just the token."
     try:
+        device_metadata = select_device(mx, args.source_device)
         snapshot = Path(snapshot_download(args.model))
         model, tokenizer, model_config = load(args.model, revision=snapshot.name, return_config=True)
-        stack, model_config_file = stack_fingerprints(args.model, tokenizer, snapshot)
+        stack, model_config_file = stack_fingerprints(args.model, tokenizer, snapshot, device_metadata)
         mlx_version = importlib.metadata.version("mlx")
         transformers_version = importlib.metadata.version("transformers")
         tokenizers_version = importlib.metadata.version("tokenizers")
@@ -163,6 +182,7 @@ def main() -> int:
                     "sampler": SAMPLER,
                     "rng_state": None,
                     "resume_point": "after_completed_assistant_turn",
+                    "source_device": device_metadata,
                 },
                 "serialization": "MLX-LM safetensors prompt cache",
             }
@@ -236,6 +256,7 @@ def main() -> int:
                 "sampler": SAMPLER,
                 "seeded_fact": "FENNEC-7314",
             },
+            "source_device": device_metadata,
             "first_response": first_response,
             "uninterrupted_followup_response": control_answer,
             "restored_followup_response": restored_answer,

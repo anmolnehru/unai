@@ -28,6 +28,8 @@ The run passes only when the target returns both unique values that were written
 
 This demonstrates semantic context transfer between two different open models and preservation of the serialized session. It does not claim identical model behavior, weights, or hidden runtime state; this run is `bridge`, not `exact`.
 
+For a talk-ready setup, commands, stage-by-stage explanation and a short presenter script, see [TALK_DEMO.md](TALK_DEMO.md).
+
 ## Exact same-stack KV-cache resume (MLX-LM)
 
 On an Apple Silicon Mac, this separate proof saves a real MLX-LM prompt cache into a `.ctxb`, reloads it from the bundle, and asks the same model to continue. It checks that the restored cache produces the same deterministic next answer as an uninterrupted in-memory cache and recovers a synthetic fact from the prior turn. The bundle includes SHA-256 fingerprints for the downloaded model weights, tokenizer, chat template, MLX-LM runtime, and its KV-cache bytes.
@@ -41,5 +43,16 @@ uv pip install --python .venv-mlx/bin/python '.[mlx]'
 ```
 
 The run writes `poc/results/mlx-exact-resume.ctxb` (a reusable synthetic checkpoint) and `poc/results/mlx-kv-cache-restore.json` (the checks, fingerprints, output comparison and bundle digest). The first run downloads the 4-bit model from [Hugging Face](https://huggingface.co/mlx-community/Qwen2.5-0.5B-Instruct-4bit).
+
+To prove the same cache can be restored in a **fresh process on another device**, run:
+
+```sh
+.venv-mlx/bin/python poc/restore_mlx_cache.py \
+  --bundle poc/results/mlx-exact-resume.ctxb \
+  --device cpu \
+  --report poc/results/mlx-cpu-rehydration.json
+```
+
+The source proof captures on GPU by default. The restore process selects CPU before loading the pinned model and the bundle's cache, then asks the next question. A successful cross-device result reports `restore_mode: rehydrated`, shows GPU → CPU, and recovers `FENNEC-7314`. It does not claim bit-for-bit equality across devices. Use `--device gpu` to select the GPU; that is `exact` only when the recorded stack and hardware fingerprints match.
 
 This validates a checkpoint after a completed assistant turn under greedy decoding. The RNG state is therefore explicitly null. It does not capture the host process, system/harness prompts outside the recorded context, permissions, open sockets, pending tool requests, worker memory, or arbitrary background agents. For those, a runtime or agent-manager adapter must expose a checkpoint API; a process descriptor is not a substitute.

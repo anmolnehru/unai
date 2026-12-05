@@ -62,11 +62,13 @@ The same unit suite runs in GitHub Actions on pushes to `main` and on pull reque
 
 For an actual model-to-model handoff, see [poc/README.md](poc/README.md). It runs two small Apache-2.0 instruction models through local Ollama, stores the first model's chat in a `.ctxb`, reloads the common events, and asks the second model to recover a generated fact. A no-context comparison checks that the second model did not already know the fact. The recorded run is in [poc/results/two-model-transfer.json](poc/results/two-model-transfer.json).
 
+The [talk demo runbook](poc/TALK_DEMO.md) gives the exact Qwen2.5-0.5B → SmolLM2-360M steps, including the no-context baseline and the `.ctxb` transfer run.
+
 For real same-stack execution-state restoration, the optional MLX-LM proof serializes a live KV cache into `.ctxb`, restores it after reading the bundle, then compares the next answer against uninterrupted continuation. It uses a small Qwen2.5 0.5B 4-bit open-weight model and reports exact model/tokenizer/template/runtime fingerprints. See the MLX section in [poc/README.md](poc/README.md).
 
 ## Repository status
 
-This is an early prototype. Codex capture and Claude Code bridge import are implemented as `bridge`. The MLX-LM proof implements one open-weight `exact` cache-resume path for deterministic decoding when all stack fingerprints match. It does not cover stochastic RNG state or arbitrary processes and agents; adapters for runtimes such as llama.cpp and agent managers can add their own native checkpoints under the same explicit fidelity contract.
+This is an early prototype. Codex capture and Claude Code bridge import are implemented as `bridge`. The MLX-LM proof implements open-weight exact same-device cache resume plus fresh-process CPU/GPU cache rehydration when the model/runtime layout is compatible. It does not cover stochastic RNG state or arbitrary processes and agents; adapters for runtimes such as llama.cpp and agent managers can add their own native checkpoints under the same explicit fidelity contract.
 
 ## License
 

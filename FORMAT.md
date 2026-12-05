@@ -22,6 +22,8 @@ An exact-capable runtime record should expose stable identifiers such as:
     "tokenizer_sha256": "…",
     "chat_template_sha256": "…",
     "hardware_fingerprint": "…",
+    "compute_device": "gpu",
+    "compute_backend": "applegpu_g17g",
     "runtime": "llama.cpp",
     "runtime_version": "…"
   },
@@ -78,6 +80,8 @@ Every bundle includes `runtime/active-context.json`. Its current-task entry link
 `unai capture --process PID` adds an opt-in process descriptor (repeatable). It records the PID, parent, state, start time, redacted command line and working directory, but never reads environment variables, memory, sockets or open file contents. This is useful for inspection and manual relaunch; it is not a process checkpoint. `--agent-snapshot FILE.json` adds a user-supplied agent-manager snapshot by value, with its digest and provenance recorded. It cannot discover or revive arbitrary agent managers automatically. Manager-specific adapters can later map their own durable task/checkpoint APIs into this slot.
 
 The MLX-LM proof in `poc/run_mlx_exact_cache.py` packages a real safetensors KV cache with the model, tokenizer, chat-template, runtime, hardware and sampler fingerprints. It restores that cache from a `.ctxb` and verifies that the next deterministic answer matches uninterrupted continuation. This exact profile is valid only for the identical compatible stack. It does not imply that a Codex-to-Claude import can consume MLX cache bytes, nor that OS processes, background-worker memory, open requests or stochastic RNG state are captured by this example.
+
+Device rehydration is a target-side restore outcome, not a raw GPU-memory transfer or a new source fidelity mode. `poc/restore_mlx_cache.py` selects the target MLX device before loading the pinned model and cache. It reports `exact` only when all source fingerprints match; if the model, tokenizer, template and runtime match but device/backend or hardware differs, it reports `rehydrated` and checks semantic continuation without promising bit-for-bit output. The loader creates new target-device arrays from the serialized cache tensor values; GPU addresses and allocator state are never packaged.
 
 ## Runtime adapter contract
 

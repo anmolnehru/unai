@@ -1,0 +1,53 @@
+{
+  "schema": "unai.mlx-device-rehydration/v1",
+  "run_at": "2026-12-05T07:26:51.395Z",
+  "bundle": {
+    "path": "poc/results/mlx-exact-resume.ctxb",
+    "bundle_id": "65d36419-e1c1-44a7-8dca-a445bb722c2c",
+    "source_fidelity": "exact"
+  },
+  "model_stack": {
+    "model_id": "mlx-community/Qwen2.5-0.5B-Instruct-4bit",
+    "revision": "a5339a4131f135d0fdc6a5c8b5bbed2753bbe0f3",
+    "architecture": "qwen2",
+    "checkpoint_sha256": "4e59bfe52d3cf2d6438830a8668786419ae19eee00a1b1febd7c0baa29f5889a",
+    "tokenizer_sha256": "d634b94d5b5ffbc157e8498f1dd7ae88b1c999c99f58af63f6937d0e0d722406",
+    "chat_template_sha256": "71672240b1a3b068067b6a332bc38d3fc05aaade9d41b4b27d7510ff4335504b",
+    "runtime": "mlx-lm",
+    "runtime_version": "mlx-lm/0.32.2;mlx/0.32.5;transformers/5.26.0;tokenizers/0.23.3;python/3.12.3"
+  },
+  "source_device": {
+    "compute_device": "gpu",
+    "compute_backend": "applegpu_g17g"
+  },
+  "target_device": {
+    "compute_device": "cpu",
+    "compute_backend": "arm64"
+  },
+  "restore_mode": "rehydrated",
+  "exact_fingerprint_mismatches": [
+    "compute_device",
+    "compute_backend"
+  ],
+  "rehydration_mismatches": [],
+  "response": "FENNEC-7314",
+  "checks": {
+    "bundle_integrity_verified": true,
+    "source_cache_present": true,
+    "model_runtime_and_cache_schema_compatible": true,
+    "target_device_selected": true,
+    "restored_model_recalled_seeded_fact": true,
+    "exact_label_requires_all_target_fingerprints": true
+  },
+  "passed": true,
+  "limits": [
+    "Rehydration allocates new MLX arrays on the selected device from the cache tensor values in the bundle; it does not dump or map raw GPU addresses.",
+    "The model weights are loaded again from the pinned model revision; they are fingerprinted but are not embedded in this context bundle.",
+    "Exact next-token equivalence is claimed only when the full runtime, hardware and compute-device fingerprints match. Rehydrated mode checks semantic continuation, not bitwise identity across devices."
+  ],
+  "model_config": {
+    "model_type": "qwen2",
+    "hidden_size": 896,
+    "num_hidden_layers": 24
+  }
+}

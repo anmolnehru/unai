@@ -9,7 +9,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from ctxbridge.active_context import build_continuation, describe_process, redact_command
-from ctxbridge.bundle import create_bundle, create_event_bundle, exact_state_mismatches, read_bundle
+from ctxbridge.bundle import (
+    create_bundle, create_event_bundle, exact_state_mismatches, read_bundle, rehydration_mismatches,
+)
 from ctxbridge.claude_code import import_to_claude
 
 
@@ -158,7 +160,7 @@ class ContextBundleTests(unittest.TestCase):
             stack = {
                 "architecture": "qwen2", "checkpoint_sha256": "a" * 64, "tokenizer_sha256": "b" * 64,
                 "chat_template_sha256": "c" * 64, "runtime": "mlx-lm", "runtime_version": "test",
-                "hardware_fingerprint": "d" * 64,
+                "hardware_fingerprint": "d" * 64, "compute_device": "gpu", "compute_backend": "applegpu",
             }
             state = {
                 "schema": "unai.model-state/mlx-lm/v1", "model_stack": stack,
@@ -179,6 +181,14 @@ class ContextBundleTests(unittest.TestCase):
             self.assertEqual(exact_state_mismatches(state, stack), [])
             changed_stack = dict(stack, runtime_version="different")
             self.assertEqual(exact_state_mismatches(state, changed_stack), ["runtime_version"])
+            cpu_stack = dict(stack, compute_device="cpu", compute_backend="arm64", hardware_fingerprint="e" * 64)
+            self.assertEqual(
+                exact_state_mismatches(state, cpu_stack),
+                ["hardware_fingerprint", "compute_device", "compute_backend"],
+            )
+            self.assertEqual(rehydration_mismatches(state, cpu_stack), [])
+            changed_model_stack = dict(cpu_stack, tokenizer_sha256="f" * 64)
+            self.assertEqual(rehydration_mismatches(state, changed_model_stack), ["tokenizer_sha256"])
 
             stochastic_state = json.loads(json.dumps(state))
             stochastic_state["execution_state"]["sampler"] = {"temperature": 0.2}

@@ -1,6 +1,6 @@
 {
   "schema": "unai.mlx-kv-cache-poc/v1",
-  "run_at": "2026-12-05T06:25:26.037Z",
+  "run_at": "2026-12-05T07:25:43.600Z",
   "transfer_mode": "exact",
   "model_stack": {
     "architecture": "qwen2",
@@ -10,6 +10,8 @@
     "tokenizer_sha256": "d634b94d5b5ffbc157e8498f1dd7ae88b1c999c99f58af63f6937d0e0d722406",
     "chat_template_sha256": "71672240b1a3b068067b6a332bc38d3fc05aaade9d41b4b27d7510ff4335504b",
     "hardware_fingerprint": "943536260d5d8b5d7a1290e0331b8dc06e4e75e14ba2fb70056151611c3df8ce",
+    "compute_device": "gpu",
+    "compute_backend": "applegpu_g17g",
     "runtime": "mlx-lm",
     "runtime_version": "mlx-lm/0.32.2;mlx/0.32.5;transformers/5.26.0;tokenizers/0.23.3;python/3.12.3",
     "mlx_version": "0.32.5",
@@ -24,10 +26,10 @@
   },
   "bundle": {
     "path": "poc/results/mlx-exact-resume.ctxb",
-    "sha256": "59430628f69723f9d89bed52ff1574d7f6931b99a8f39b1b308ffb7e68f335ca",
-    "size_bytes": 623318,
-    "kv_cache_sha256": "1eb90578fd20e3d79713288628778e3501668fe7633bb191c1317a8aac9abfcd",
-    "kv_cache_size_bytes": 3152978
+    "sha256": "4c8b3cbd6732087ae08c26cceea2c727a820bd838614d59058d1ce5af54a350a",
+    "size_bytes": 623414,
+    "kv_cache_sha256": "df6f91193da1c1667434e4e2db9a3e88089c060463652bed3b6d774cda454b42",
+    "kv_cache_size_bytes": 3153039
   },
   "target_fingerprint_mismatches": [],
   "resume_checkpoint": {
@@ -39,6 +41,10 @@
       "max_tokens": 24
     },
     "seeded_fact": "FENNEC-7314"
+  },
+  "source_device": {
+    "compute_device": "gpu",
+    "compute_backend": "applegpu_g17g"
   },
   "first_response": "READY",
   "uninterrupted_followup_response": "FENNEC-7314",

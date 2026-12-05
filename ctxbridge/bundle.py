@@ -22,7 +22,9 @@ FORMAT_VERSION = "0.1.0"
 EXACT_STACK_FIELDS = (
     "architecture", "checkpoint_sha256", "tokenizer_sha256",
     "chat_template_sha256", "runtime", "runtime_version", "hardware_fingerprint",
+    "compute_device", "compute_backend",
 )
+REHYDRATION_IGNORED_FIELDS = {"hardware_fingerprint", "compute_device", "compute_backend"}
 
 
 def exact_state_mismatches(exact_state: dict[str, Any], target_stack: dict[str, Any]) -> list[str]:
@@ -30,6 +32,22 @@ def exact_state_mismatches(exact_state: dict[str, Any], target_stack: dict[str, 
     source_stack = exact_state.get("model_stack") or {}
     mismatches = []
     for field in EXACT_STACK_FIELDS:
+        source_value = source_stack.get(field)
+        target_value = target_stack.get(field)
+        if not source_value or not target_value:
+            mismatches.append(f"{field}: missing")
+        elif source_value != target_value:
+            mismatches.append(field)
+    return mismatches
+
+
+def rehydration_mismatches(exact_state: dict[str, Any], target_stack: dict[str, Any]) -> list[str]:
+    """Check cache-layout compatibility while allowing fresh target-device allocations."""
+    source_stack = exact_state.get("model_stack") or {}
+    mismatches = []
+    for field in EXACT_STACK_FIELDS:
+        if field in REHYDRATION_IGNORED_FIELDS:
+            continue
         source_value = source_stack.get(field)
         target_value = target_stack.get(field)
         if not source_value or not target_value:
