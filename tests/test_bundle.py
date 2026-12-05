@@ -8,7 +8,8 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from ctxbridge.bundle import create_bundle, create_event_bundle, read_bundle
+from ctxbridge.active_context import build_continuation, describe_process, redact_command
+from ctxbridge.bundle import create_bundle, create_event_bundle, exact_state_mismatches, read_bundle
 from ctxbridge.claude_code import import_to_claude
 
 
@@ -65,6 +66,9 @@ class ContextBundleTests(unittest.TestCase):
             self.assertEqual(records[0]["type"], "summary")
             self.assertEqual(records[0]["leafUuid"], records[-1]["uuid"])
             self.assertEqual(records[1]["sessionId"], session_id)
+            transfer_note = records[1]["message"]["content"][0]["text"]
+            self.assertIn("Current task (source-linked handoff summary):", transfer_note)
+            self.assertIn("Suggested next step", transfer_note)
             tool_use = next(
                 block for record in records for block in record.get("message", {}).get("content", [])
                 if block.get("type") == "tool_use"
@@ -106,6 +110,104 @@ class ContextBundleTests(unittest.TestCase):
                     source_records=b"{}",
                     source_record_file="source/../../outside.json",
                 )
+
+    def test_bundle_contains_source_linked_current_task_and_next_step(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            bundle_path = Path(temporary) / "session.ctxb"
+            create_bundle(FIXTURE, bundle_path)
+            _, files = read_bundle(bundle_path)
+            handoff = json.loads(files["runtime/active-context.json"])
+
+            self.assertEqual(handoff["summary_method"], "deterministic_event_rules")
+            self.assertTrue(handoff["current_task"]["text"])
+            self.assertEqual(handoff["current_task"]["source"], "latest_user_message")
+            self.assertTrue(handoff["current_task"]["evidence"])
+            self.assertEqual(handoff["next_step"]["status"], "waiting_for_user")
+
+    def test_continuation_marks_unresolved_tool_calls(self) -> None:
+        events = [
+            {"ordinal": 1, "kind": "message", "role": "user", "parts": [{"type": "text", "text": "Run the build."}]},
+            {"ordinal": 2, "kind": "tool_call", "call_id": "call-1", "name": "exec_command"},
+        ]
+        handoff = build_continuation(events)
+        self.assertEqual(handoff["next_step"]["status"], "blocked_on_tool")
+        self.assertEqual(handoff["pending_tool_calls"][0]["call_id"], "call-1")
+        self.assertEqual(handoff["next_step"]["evidence"][0]["ordinal"], 2)
+
+    def test_process_descriptor_redacts_common_secrets_and_disclaims_resume(self) -> None:
+        self.assertEqual(
+            redact_command("worker --api-key=abc123 password=hunter2 Authorization: Bearer xyz"),
+            "worker --api-key=[REDACTED] password=[REDACTED] Authorization: [REDACTED]",
+        )
+        ps_output = "123 1 S Mon Dec 1 12:00:00 2026 python3 python3 worker.py --token secret\n"
+        with patch("ctxbridge.active_context.subprocess.run") as run, patch(
+            "ctxbridge.active_context._process_cwd", return_value="/tmp/project"
+        ):
+            run.return_value.stdout = ps_output
+            descriptor = describe_process(123)
+
+        self.assertEqual(descriptor["pid"], 123)
+        self.assertEqual(descriptor["cwd"], "/tmp/project")
+        self.assertIn("[REDACTED]", descriptor["command"])
+        self.assertEqual(descriptor["resume_strategy"], "manual_relaunch")
+        run.assert_called_once()
+
+    def test_exact_state_is_only_marked_when_serialized_cache_and_fingerprints_exist(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            bundle_path = Path(temporary) / "exact.ctxb"
+            stack = {
+                "architecture": "qwen2", "checkpoint_sha256": "a" * 64, "tokenizer_sha256": "b" * 64,
+                "chat_template_sha256": "c" * 64, "runtime": "mlx-lm", "runtime_version": "test",
+                "hardware_fingerprint": "d" * 64,
+            }
+            state = {
+                "schema": "unai.model-state/mlx-lm/v1", "model_stack": stack,
+                "execution_state": {
+                    "kv_cache": "runtime/model-state/cache.safetensors", "prompt_token_count": 8,
+                    "transcript_event_ordinal": 2, "sampler": {"temperature": 0}, "rng_state": None,
+                },
+            }
+            manifest = create_event_bundle(
+                bundle_path, {"harness": "mlx-lm", "model": "small"}, [{"ordinal": 1}, {"ordinal": 2}], b"{}\n", "source/session.json",
+                extra_files={"runtime/model-state/cache.safetensors": b"cache state"}, exact_state=state,
+            )
+            loaded, files = read_bundle(bundle_path)
+
+            self.assertEqual(manifest["fidelity"]["mode"], "exact")
+            self.assertTrue(loaded["runtime"]["exact_state_available"])
+            self.assertEqual(files["runtime/model-state/cache.safetensors"], b"cache state")
+            self.assertEqual(exact_state_mismatches(state, stack), [])
+            changed_stack = dict(stack, runtime_version="different")
+            self.assertEqual(exact_state_mismatches(state, changed_stack), ["runtime_version"])
+
+            stochastic_state = json.loads(json.dumps(state))
+            stochastic_state["execution_state"]["sampler"] = {"temperature": 0.2}
+            with self.assertRaisesRegex(ValueError, "declare deterministic decoding"):
+                create_event_bundle(
+                    Path(temporary) / "invalid-exact.ctxb", {"harness": "mlx-lm", "model": "small"},
+                    [{"ordinal": 1}, {"ordinal": 2}], b"{}\n", "source/session.json",
+                    extra_files={"runtime/model-state/cache.safetensors": b"cache state"}, exact_state=stochastic_state,
+                )
+
+    def test_capture_includes_explicit_agent_snapshot_by_value(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            snapshot_path = root / "agent-state.json"
+            snapshot_bytes = b'{"agent_id":"worker-1","status":"paused","task":"index source"}\n'
+            snapshot_path.write_bytes(snapshot_bytes)
+            bundle_path = root / "session.ctxb"
+            create_bundle(
+                FIXTURE, bundle_path, agent_snapshot_paths=[snapshot_path],
+                current_task="Review the indexed source", next_step="Resume worker-1 after approval",
+            )
+            _, files = read_bundle(bundle_path)
+            active = json.loads(files["runtime/active-context.json"])
+            reference = active["agent_snapshots"][0]
+
+            self.assertEqual(files[reference["file"]], snapshot_bytes)
+            self.assertEqual(reference["source_name"], "agent-state.json")
+            self.assertEqual(active["current_task"]["source"], "user_override")
+            self.assertEqual(active["next_step"]["status"], "user_supplied")
 
 
 if __name__ == "__main__":

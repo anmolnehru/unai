@@ -103,6 +103,7 @@ def import_to_claude(
     workspace = json.loads(files.get("workspace/context.json", b"{}"))
     source_metadata = json.loads(files.get("runtime/source-metadata.json", b"{}"))
     turn_contexts = json.loads(files.get("runtime/turn-contexts.json", b"[]"))
+    active_context = json.loads(files.get("runtime/active-context.json", b"{}"))
     events = [json.loads(line) for line in files["transcript/events.jsonl"].splitlines() if line.strip()]
 
     recorded_cwd = source.get("cwd")
@@ -136,6 +137,36 @@ def import_to_claude(
         transfer_note.append(f"Recorded Git commit: {git['commit']}.")
     if tool_names:
         transfer_note.append("Historical Codex tools: " + ", ".join(tool_names) + ".")
+    current_task = active_context.get("current_task") or {}
+    if current_task.get("text"):
+        transfer_note.append("Current task (source-linked handoff summary): " + str(current_task["text"]))
+    next_step = active_context.get("next_step") or {}
+    if next_step.get("text"):
+        transfer_note.append(
+            "Suggested next step (" + str(next_step.get("status", "unknown")) + "): " + str(next_step["text"])
+        )
+    pending = active_context.get("pending_tool_calls") or []
+    if pending:
+        transfer_note.append("Unresolved source tool calls: " + json.dumps(pending, ensure_ascii=False, separators=(",", ":")))
+    processes = active_context.get("processes") or []
+    if processes:
+        process_lines = [
+            f"PID {item.get('pid')} ({item.get('executable', 'process')}): {item.get('command', '')}; "
+            f"cwd={item.get('cwd') or 'unknown'}; resume={item.get('resume_strategy', 'manual_relaunch')}"
+            for item in processes
+        ]
+        transfer_note.append("Captured process descriptors (not live processes): " + " | ".join(process_lines))
+    agents = active_context.get("agent_snapshots") or []
+    if agents:
+        transfer_note.append(
+            "Agent-manager snapshots are included in the .ctxb bundle: "
+            + ", ".join(str(item.get("file")) for item in agents)
+        )
+    if manifest.get("runtime", {}).get("exact_state_available"):
+        transfer_note.append(
+            "The bundle also carries native model execution state for its declared compatible stack; "
+            "that state is not Claude Code state and is not activated by this import."
+        )
     transfer_note.extend([
         "The original Codex rollout and all source-only records remain in the .ctxb bundle you imported.",
         "This is a cross-harness bridge: Codex model internals, encrypted reasoning, and execution permissions do not become Claude state. Use the current workspace instructions and Claude tools for new work.",

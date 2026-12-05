@@ -40,7 +40,11 @@ def cmd_capture(args: argparse.Namespace) -> int:
     _, records = read_records(source)
     meta = session_metadata(records)
     destination = Path(args.out).expanduser() if args.out else Path(f"{meta.get('id', source.stem)}.ctxb")
-    manifest = create_bundle(source, destination, include_diff=args.include_diff)
+    manifest = create_bundle(
+        source, destination, include_diff=args.include_diff,
+        process_ids=args.process or [], agent_snapshot_paths=args.agent_snapshot or [],
+        current_task=args.current_task, next_step=args.next_step,
+    )
     print(f"Created {destination.resolve()}")
     print(f"Session: {manifest['source'].get('session_id')}  |  Events: {manifest['transcript']['event_count']}  |  Fidelity: bridge")
     if args.include_diff:
@@ -58,6 +62,9 @@ def cmd_inspect(args: argparse.Namespace) -> int:
         "transcript": manifest.get("transcript"),
         "workspace": manifest.get("workspace"),
         "artifacts": manifest.get("artifacts", []),
+        "active_context_file": manifest.get("runtime", {}).get("active_context_file"),
+        "model_state_file": manifest.get("runtime", {}).get("model_state_file"),
+        "exact_state_available": manifest.get("runtime", {}).get("exact_state_available", False),
     }, indent=2, ensure_ascii=False))
     return 0
 
@@ -87,6 +94,10 @@ def build_parser() -> argparse.ArgumentParser:
     capture.add_argument("session", help="Codex session ID/prefix or rollout JSONL path")
     capture.add_argument("-o", "--out", help="Output .ctxb path (defaults to <session-id>.ctxb)")
     capture.add_argument("--include-diff", action="store_true", help="Include the tracked Git diff from the session workspace")
+    capture.add_argument("--current-task", help="Override the deterministic current-task summary")
+    capture.add_argument("--next-step", help="Provide an explicit next-step handoff")
+    capture.add_argument("--process", type=int, action="append", help="Capture a running process descriptor by PID (repeatable; no memory or environment is copied)")
+    capture.add_argument("--agent-snapshot", type=Path, action="append", help="Include an agent manager's JSON snapshot (repeatable, explicit opt-in)")
     capture.set_defaults(func=cmd_capture)
 
     inspect = sub.add_parser("inspect", help="Show bundle metadata and verify its contents")

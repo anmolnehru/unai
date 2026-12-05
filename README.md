@@ -15,6 +15,14 @@ Architecture by itself does not guarantee an exact continuation. A replay needs 
 
 The first adapter packages a Codex rollout and writes a new Claude Code session under the corresponding project. It carries user and assistant messages, tool calls and results, inline images, source model/session metadata, workspace Git state, and—if requested—the tracked diff. It also retains the original rollout byte-for-byte inside the bundle.
 
+Every capture now adds `runtime/active-context.json`: a deterministic, source-linked current-task and next-step handoff, including unresolved tool calls. Optional process descriptors and explicit agent-manager JSON snapshots can travel with it:
+
+```sh
+unai capture <session-id-or-rollout-path> --process 12345 --agent-snapshot agent-state.json
+```
+
+Process metadata is for inspection and manual relaunch, not process restoration. Agent-manager snapshots are supplied by the user or that manager's adapter; UnAI cannot infer or resume an arbitrary background worker from a PID.
+
 ### Install and use
 
 Requires Python 3.11 or newer. From a checkout:
@@ -54,9 +62,11 @@ The same unit suite runs in GitHub Actions on pushes to `main` and on pull reque
 
 For an actual model-to-model handoff, see [poc/README.md](poc/README.md). It runs two small Apache-2.0 instruction models through local Ollama, stores the first model's chat in a `.ctxb`, reloads the common events, and asks the second model to recover a generated fact. A no-context comparison checks that the second model did not already know the fact. The recorded run is in [poc/results/two-model-transfer.json](poc/results/two-model-transfer.json).
 
+For real same-stack execution-state restoration, the optional MLX-LM proof serializes a live KV cache into `.ctxb`, restores it after reading the bundle, then compares the next answer against uninterrupted continuation. It uses a small Qwen2.5 0.5B 4-bit open-weight model and reports exact model/tokenizer/template/runtime fingerprints. See the MLX section in [poc/README.md](poc/README.md).
+
 ## Repository status
 
-This is an early prototype. Codex capture and Claude Code bridge import are implemented. The exact-state profile is specified for future stack-aware adapters; it is not implemented for open-weight runtimes yet. Next adapters should target known local stacks (for example, a particular checkpoint + tokenizer + chat-template + inference runtime) and only advertise exact continuation when their fingerprints prove compatibility.
+This is an early prototype. Codex capture and Claude Code bridge import are implemented as `bridge`. The MLX-LM proof implements one open-weight `exact` cache-resume path for deterministic decoding when all stack fingerprints match. It does not cover stochastic RNG state or arbitrary processes and agents; adapters for runtimes such as llama.cpp and agent managers can add their own native checkpoints under the same explicit fidelity contract.
 
 ## License
 

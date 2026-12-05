@@ -9,7 +9,7 @@ The package is designed around two transfer modes:
 | `exact` | Continue inside a compatible model/runtime stack, or transform a recorded execution state using a stack-aware adapter | Exact continuation is claimed only when the adapter can prove the required model, tokenizer, template, runtime, prompt, sampler, and state fingerprints match. |
 | `bridge` | Reconstruct a native session in a different harness or model family | Preserves known conversation, tool, asset, and workspace context; unsupported details remain in the source records with explicit loss notes. |
 
-Architecture alone is not enough to establish exactness. A future exact adapter may need model checkpoint and tokenizer hashes, the serialized prompt or token IDs, chat-template revision, runtime and decoding configuration, RNG state, and a compatible KV cache or equivalent execution snapshot. A transcript that can be retokenized is a faithful replay of recorded messages, but it cannot promise the same next token as the original live runtime. UnAI never labels a transcript-only conversion `exact`.
+Architecture alone is not enough to establish exactness. An exact adapter needs model checkpoint and tokenizer hashes, the serialized prompt or token IDs, chat-template revision, runtime and decoding configuration, RNG state (or an explicit deterministic-decoding declaration), and a compatible KV cache or equivalent execution snapshot. A transcript that can be retokenized is a faithful replay of recorded messages, but it cannot promise the same next token as the original live runtime. UnAI never labels a transcript-only conversion `exact`.
 
 An exact-capable runtime record should expose stable identifiers such as:
 
@@ -21,6 +21,7 @@ An exact-capable runtime record should expose stable identifiers such as:
     "checkpoint_sha256": "…",
     "tokenizer_sha256": "…",
     "chat_template_sha256": "…",
+    "hardware_fingerprint": "…",
     "runtime": "llama.cpp",
     "runtime_version": "…"
   },
@@ -28,7 +29,10 @@ An exact-capable runtime record should expose stable identifiers such as:
     "prompt_token_ids": "runtime/prompt-token-ids.bin",
     "sampler_config": {"temperature": 0.2, "top_p": 0.9},
     "rng_state": "runtime/rng-state.bin",
-    "kv_cache": "runtime/kv-cache.bin"
+    "kv_cache": "runtime/kv-cache.bin",
+    "prompt_token_count": 217,
+    "transcript_event_ordinal": 8,
+    "resume_point": "after_completed_assistant_turn"
   }
 }
 ```
@@ -43,7 +47,7 @@ transcript/events.jsonl       ordered common events and source ordinals
 source/<harness>.*            original native session records
 workspace/context.json        cwd, Git root/branch/commit/status
 workspace/tracked-diff.patch  optional, explicit opt-in
-runtime/                      source runtime and model-stack metadata
+runtime/                      source runtime, active context and model-state metadata/cache
 artifacts/                    content-addressed images and other assets
 ```
 
@@ -67,6 +71,14 @@ Each JSONL line is an independent JSON object. A consumer can ignore unknown `ki
 
 Initial event kinds are `message`, `tool_call`, `tool_result`, `reasoning_summary`, `runtime_context`, and `opaque_record`. Message parts include `text`, `image` (a reference under `artifacts/`), and `opaque`. Tool results keep their call ID, result payload, error state, and available exit code. `ordinal` links every projected item back to its original source line. Data that cannot be represented by the common model stays in the native source file.
 
+## Active context and running work
+
+Every bundle includes `runtime/active-context.json`. Its current-task entry links to the latest user message, while its next-step status is selected from recorded state: continue an unanswered request, wait for pending tool results, or wait for the user's next instruction. This summary uses deterministic rules; it does not ask a model to guess. Users can supply explicit `--current-task` and `--next-step` overrides. Unknown state stays unknown.
+
+`unai capture --process PID` adds an opt-in process descriptor (repeatable). It records the PID, parent, state, start time, redacted command line and working directory, but never reads environment variables, memory, sockets or open file contents. This is useful for inspection and manual relaunch; it is not a process checkpoint. `--agent-snapshot FILE.json` adds a user-supplied agent-manager snapshot by value, with its digest and provenance recorded. It cannot discover or revive arbitrary agent managers automatically. Manager-specific adapters can later map their own durable task/checkpoint APIs into this slot.
+
+The MLX-LM proof in `poc/run_mlx_exact_cache.py` packages a real safetensors KV cache with the model, tokenizer, chat-template, runtime, hardware and sampler fingerprints. It restores that cache from a `.ctxb` and verifies that the next deterministic answer matches uninterrupted continuation. This exact profile is valid only for the identical compatible stack. It does not imply that a Codex-to-Claude import can consume MLX cache bytes, nor that OS processes, background-worker memory, open requests or stochastic RNG state are captured by this example.
+
 ## Runtime adapter contract
 
 Adapters declare source and target harness/version, model-stack fingerprints, supported event and asset types, and a machine-readable loss report. They can produce either:
@@ -79,6 +91,6 @@ An adapter must never silently upgrade a lower-fidelity package. It must write t
 
 ## Current implementation
 
-Version 0.1 captures Codex rollout JSONL into a `.ctxb` file and imports the common conversation into Claude Code's local JSONL session store. The original Codex rollout is retained byte-for-byte, images with inline data are stored as content-addressed assets, and tracked workspace diffs are optional. This path is `bridge`; it does not transfer model internals, hidden instructions, encrypted reasoning state, Claude permissions, or untracked file contents.
+Version 0.1 captures Codex rollout JSONL into a `.ctxb` file and imports the common conversation into Claude Code's local JSONL session store. The original Codex rollout is retained byte-for-byte, images with inline data are stored as content-addressed assets, tracked workspace diffs are optional, and active-context handoff metadata is automatic. Codex-to-Claude remains `bridge`; it does not transfer model internals, hidden instructions, encrypted reasoning state, Claude permissions, or untracked file contents. The optional MLX-LM example demonstrates a separate same-stack `exact` path for open weights.
 
 Claude Code's on-disk format is explicitly internal and can change. The writer therefore creates a new session, validates its own bundle inputs, and keeps the raw Codex transcript in the portable package. Recheck the target adapter against the installed Claude Code version before relying on long-term imports.

@@ -27,3 +27,19 @@ The script writes a redacted, synthetic-only result report to `poc/results/two-m
 The run passes only when the target returns both unique values that were written into the source conversation, the same question without the bundle does not contain either value, the source payload's SHA-256 matches after bundle reload, and both transcript turns survive serialization and reload. Model replies and Ollama-provided model digests, sizes, and parameter details are stored in the result JSON.
 
 This demonstrates semantic context transfer between two different open models and preservation of the serialized session. It does not claim identical model behavior, weights, or hidden runtime state; this run is `bridge`, not `exact`.
+
+## Exact same-stack KV-cache resume (MLX-LM)
+
+On an Apple Silicon Mac, this separate proof saves a real MLX-LM prompt cache into a `.ctxb`, reloads it from the bundle, and asks the same model to continue. It checks that the restored cache produces the same deterministic next answer as an uninterrupted in-memory cache and recovers a synthetic fact from the prior turn. The bundle includes SHA-256 fingerprints for the downloaded model weights, tokenizer, chat template, MLX-LM runtime, and its KV-cache bytes.
+
+Install the optional runtime and run the proof:
+
+```sh
+uv venv .venv-mlx --python 3.12
+uv pip install --python .venv-mlx/bin/python '.[mlx]'
+.venv-mlx/bin/python poc/run_mlx_exact_cache.py
+```
+
+The run writes `poc/results/mlx-exact-resume.ctxb` (a reusable synthetic checkpoint) and `poc/results/mlx-kv-cache-restore.json` (the checks, fingerprints, output comparison and bundle digest). The first run downloads the 4-bit model from [Hugging Face](https://huggingface.co/mlx-community/Qwen2.5-0.5B-Instruct-4bit).
+
+This validates a checkpoint after a completed assistant turn under greedy decoding. The RNG state is therefore explicitly null. It does not capture the host process, system/harness prompts outside the recorded context, permissions, open sockets, pending tool requests, worker memory, or arbitrary background agents. For those, a runtime or agent-manager adapter must expose a checkpoint API; a process descriptor is not a substitute.

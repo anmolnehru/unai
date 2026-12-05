@@ -21,5 +21,8 @@ classifiers = [
 [project.scripts]
 unai = "ctxbridge.cli:main"
 
+[project.optional-dependencies]
+mlx = ["mlx-lm>=0.32; sys_platform == 'darwin'"]
+
 [tool.setuptools.packages.find]
 include = ["ctxbridge*"]
