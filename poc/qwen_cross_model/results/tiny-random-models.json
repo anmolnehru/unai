@@ -1,0 +1,94 @@
+{
+  "schema": "unai.experimental-mlx-transfer-report/v1",
+  "bundle_id": "38ab9b17-f45a-4e31-9d00-e7465be03ca5",
+  "source_model": "tiny-random-source",
+  "target_model": "tiny-random-target",
+  "source_checkpoint_sha256": "e3a10794a50dc0e36e30959eecca97d44698cdae74e2094888e810e144924a29",
+  "target_checkpoint_sha256": "5510611212b54174dc41bd0b5e6a073ca7bdcf41ff9803994fcf46a960f4cb2f",
+  "different_weights": true,
+  "compatibility_mismatches": [],
+  "mode": "experimental_cross_model",
+  "exact_continuation": false,
+  "prefix_tokens": 45,
+  "suffix_tokens": 30,
+  "restored_cache_layers": [
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 45, 8],
+      "value_shape": [1, 2, 45, 8],
+      "dtype": "mlx.core.float32",
+      "offset": 45
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 45, 8],
+      "value_shape": [1, 2, 45, 8],
+      "dtype": "mlx.core.float32",
+      "offset": 45
+    }
+  ],
+  "target_forward_calls": [
+    {
+      "input_tokens": 30,
+      "cache_offsets_before": [45, 45]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [75, 75]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [76, 76]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [77, 77]
+    }
+  ],
+  "prefix_replayed_in_transfer": false,
+  "generated_token_ids": [220, 220, 220, 220],
+  "response": "    ",
+  "limitations": [
+    "Direct tensor reuse is not learned KV translation; matching shapes do not guarantee useful responses.",
+    "Forward traces establish cache injection and prefix processing avoided, not semantic equivalence."
+  ],
+  "controls": {
+    "target_native_full_context": {
+      "argmax_matches": true,
+      "max_absolute_logit_difference": 1.7993972301483154,
+      "mean_absolute_logit_difference": 0.4490182101726532
+    },
+    "empty_cache_suffix_only": {
+      "argmax_matches": true,
+      "max_absolute_logit_difference": 1.5623397827148438,
+      "mean_absolute_logit_difference": 0.43592652678489685
+    },
+    "native_forward_calls": [
+      {
+        "input_tokens": 75,
+        "cache_offsets_before": [0, 0]
+      }
+    ],
+    "empty_forward_calls": [
+      {
+        "input_tokens": 30,
+        "cache_offsets_before": [0, 0]
+      }
+    ],
+    "semantic_equivalence_proven": false
+  },
+  "experiment": "Two independently initialized, untrained, same-shape Qwen2 models; no semantic quality claim.",
+  "same_checkpoint_control": {
+    "argmax_matches": true,
+    "max_absolute_logit_difference": 4.76837158203125e-07,
+    "mean_absolute_logit_difference": 1.1633922269993491e-07
+  },
+  "checks": {
+    "different_weights": true,
+    "prefix_not_replayed": true,
+    "nonempty_cache_injected": true,
+    "same_checkpoint_matches_native_logits": true,
+    "cross_model_not_labeled_exact": true
+  },
+  "passed": true
+}
