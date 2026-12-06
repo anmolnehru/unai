@@ -56,3 +56,7 @@ To prove the same cache can be restored in a **fresh process on another device**
 The source proof captures on GPU by default. The restore process selects CPU before loading the pinned model and the bundle's cache, then asks the next question. A successful cross-device result reports `restore_mode: rehydrated`, shows GPU → CPU, and recovers `FENNEC-7314`. It does not claim bit-for-bit equality across devices. Use `--device gpu` to select the GPU; that is `exact` only when the recorded stack and hardware fingerprints match.
 
 This validates a checkpoint after a completed assistant turn under greedy decoding. The RNG state is therefore explicitly null. It does not capture the host process, system/harness prompts outside the recorded context, permissions, open sockets, pending tool requests, worker memory, or arbitrary background agents. For those, a runtime or agent-manager adapter must expose a checkpoint API; a process descriptor is not a substitute.
+
+## Cross-model Qwen KV-cache experiment
+
+See [qwen_cross_model/README.md](qwen_cross_model/README.md) for the isolated trained Qwen2.5 base → Instruct experiment, reproduction commands, controls and recorded results.
