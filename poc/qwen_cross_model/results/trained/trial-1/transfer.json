@@ -1,0 +1,259 @@
+{
+  "schema": "unai.experimental-mlx-transfer-report/v1",
+  "bundle_id": "a959c3a1-4b92-46d0-8cb9-051fc9c0ee99",
+  "source_model": "mlx-community/Qwen2.5-0.5B-4bit",
+  "target_model": "mlx-community/Qwen2.5-0.5B-Instruct-4bit",
+  "source_checkpoint_sha256": "62370f328f0f7cdab7c044170743002c17369ac67b807bd7f26b629d56f019ea",
+  "target_checkpoint_sha256": "bb483fbe02daa4fa9b552071fdcbe5a6434f7695c9db3f9d419462bf366cb508",
+  "different_weights": true,
+  "compatibility_mismatches": [],
+  "mode": "experimental_cross_model",
+  "exact_continuation": false,
+  "prefix_tokens": 77,
+  "suffix_tokens": 27,
+  "restored_cache_layers": [
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 77, 64],
+      "value_shape": [1, 2, 77, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 77
+    }
+  ],
+  "target_forward_calls": [
+    {
+      "input_tokens": 27,
+      "cache_offsets_before": [77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77, 77]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [107, 107, 107, 107, 107, 107, 107, 107, 107, 107, 107, 107, 107, 107, 107, 107, 107, 107, 107, 107, 107, 107, 107, 107]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [109, 109, 109, 109, 109, 109, 109, 109, 109, 109, 109, 109, 109, 109, 109, 109, 109, 109, 109, 109, 109, 109, 109, 109]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [110, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110, 110]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112]
+    }
+  ],
+  "prefix_replayed_in_transfer": false,
+  "generated_token_ids": [42, 5177, 49051, 12, 7498, 19, 5626, 17, 1808],
+  "response": "KESTREL-EC4DC2AD",
+  "limitations": [
+    "Direct tensor reuse is not learned KV translation; matching shapes do not guarantee useful responses.",
+    "Forward traces establish cache injection and prefix processing avoided, not semantic equivalence."
+  ],
+  "controls": {
+    "target_native_full_context": {
+      "argmax_matches": true,
+      "max_absolute_logit_difference": 4.98828125,
+      "mean_absolute_logit_difference": 0.963215172290802
+    },
+    "empty_cache_suffix_only": {
+      "argmax_matches": false,
+      "max_absolute_logit_difference": 13.23828125,
+      "mean_absolute_logit_difference": 2.5351264476776123
+    },
+    "native_forward_calls": [
+      {
+        "input_tokens": 104,
+        "cache_offsets_before": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    ],
+    "empty_forward_calls": [
+      {
+        "input_tokens": 27,
+        "cache_offsets_before": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    ],
+    "semantic_equivalence_proven": false
+  },
+  "recalls_fact": true
+}

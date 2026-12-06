@@ -1,0 +1,460 @@
+{
+  "schema": "unai.experimental-mlx-transfer-report/v1",
+  "bundle_id": "62af3358-d9e6-47db-8857-7ab7e1a4c2a3",
+  "source_model": "mlx-community/Qwen2.5-0.5B-4bit",
+  "target_model": "loaded-model",
+  "source_checkpoint_sha256": "62370f328f0f7cdab7c044170743002c17369ac67b807bd7f26b629d56f019ea",
+  "target_checkpoint_sha256": "62370f328f0f7cdab7c044170743002c17369ac67b807bd7f26b629d56f019ea",
+  "different_weights": false,
+  "compatibility_mismatches": [],
+  "mode": "same_checkpoint_cache_reuse",
+  "exact_continuation": false,
+  "prefix_tokens": 88,
+  "suffix_tokens": 27,
+  "restored_cache_layers": [
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    },
+    {
+      "class": "KVCache",
+      "key_shape": [1, 2, 88, 64],
+      "value_shape": [1, 2, 88, 64],
+      "dtype": "mlx.core.float16",
+      "offset": 88
+    }
+  ],
+  "target_forward_calls": [
+    {
+      "input_tokens": 27,
+      "cache_offsets_before": [88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [123, 123, 123, 123, 123, 123, 123, 123, 123, 123, 123, 123, 123, 123, 123, 123, 123, 123, 123, 123, 123, 123, 123, 123]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124, 124]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [129, 129, 129, 129, 129, 129, 129, 129, 129, 129, 129, 129, 129, 129, 129, 129, 129, 129, 129, 129, 129, 129, 129, 129]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [131, 131, 131, 131, 131, 131, 131, 131, 131, 131, 131, 131, 131, 131, 131, 131, 131, 131, 131, 131, 131, 131, 131, 131]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [132, 132, 132, 132, 132, 132, 132, 132, 132, 132, 132, 132, 132, 132, 132, 132, 132, 132, 132, 132, 132, 132, 132, 132]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [134, 134, 134, 134, 134, 134, 134, 134, 134, 134, 134, 134, 134, 134, 134, 134, 134, 134, 134, 134, 134, 134, 134, 134]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 135]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [136, 136, 136, 136, 136, 136, 136, 136, 136, 136, 136, 136, 136, 136, 136, 136, 136, 136, 136, 136, 136, 136, 136, 136]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [138, 138, 138, 138, 138, 138, 138, 138, 138, 138, 138, 138, 138, 138, 138, 138, 138, 138, 138, 138, 138, 138, 138, 138]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [139, 139, 139, 139, 139, 139, 139, 139, 139, 139, 139, 139, 139, 139, 139, 139, 139, 139, 139, 139, 139, 139, 139, 139]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [141, 141, 141, 141, 141, 141, 141, 141, 141, 141, 141, 141, 141, 141, 141, 141, 141, 141, 141, 141, 141, 141, 141, 141]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143, 143]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145, 145]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146, 146]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [147, 147, 147, 147, 147, 147, 147, 147, 147, 147, 147, 147, 147, 147, 147, 147, 147, 147, 147, 147, 147, 147, 147, 147]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148, 148]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [149, 149, 149, 149, 149, 149, 149, 149, 149, 149, 149, 149, 149, 149, 149, 149, 149, 149, 149, 149, 149, 149, 149, 149]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [152, 152, 152, 152, 152, 152, 152, 152, 152, 152, 152, 152, 152, 152, 152, 152, 152, 152, 152, 152, 152, 152, 152, 152]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [153, 153, 153, 153, 153, 153, 153, 153, 153, 153, 153, 153, 153, 153, 153, 153, 153, 153, 153, 153, 153, 153, 153, 153]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [155, 155, 155, 155, 155, 155, 155, 155, 155, 155, 155, 155, 155, 155, 155, 155, 155, 155, 155, 155, 155, 155, 155, 155]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157, 157]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [158, 158, 158, 158, 158, 158, 158, 158, 158, 158, 158, 158, 158, 158, 158, 158, 158, 158, 158, 158, 158, 158, 158, 158]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159, 159]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161]
+    }
+  ],
+  "prefix_replayed_in_transfer": false,
+  "generated_token_ids": [
+    42,
+    1570,
+    27404,
+    12,
+    19,
+    15,
+    7498,
+    17,
+    24,
+    19,
+    15,
+    198,
+    7166,
+    301,
+    198,
+    7166,
+    301,
+    198,
+    7166,
+    301,
+    198,
+    7166,
+    301,
+    198,
+    7166,
+    301,
+    198,
+    7166,
+    301,
+    198,
+    7166,
+    301,
+    198,
+    7166,
+    301,
+    198,
+    7166,
+    301,
+    198,
+    7166,
+    301,
+    198,
+    7166,
+    301,
+    198,
+    7166,
+    301,
+    198
+  ],
+  "response": "KESLT-40EC2940\nentyel\nentyel\nentyel\nentyel\nentyel\nentyel\nentyel\nentyel\nentyel\nentyel\nentyel\nentyel\n",
+  "limitations": [
+    "Direct tensor reuse is not learned KV translation; matching shapes do not guarantee useful responses.",
+    "Forward traces establish cache injection and prefix processing avoided, not semantic equivalence."
+  ],
+  "controls": {
+    "target_native_full_context": {
+      "argmax_matches": true,
+      "max_absolute_logit_difference": 0.0390625,
+      "mean_absolute_logit_difference": 0.006702209822833538
+    },
+    "empty_cache_suffix_only": {
+      "argmax_matches": false,
+      "max_absolute_logit_difference": 11.193359375,
+      "mean_absolute_logit_difference": 1.7732877731323242
+    },
+    "native_forward_calls": [
+      {
+        "input_tokens": 115,
+        "cache_offsets_before": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    ],
+    "empty_forward_calls": [
+      {
+        "input_tokens": 27,
+        "cache_offsets_before": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    ],
+    "semantic_equivalence_proven": false
+  },
+  "recalls_fact": false
+}
