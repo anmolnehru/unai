@@ -1,0 +1,88 @@
+{
+  "name": "updated-instruction",
+  "case": {
+    "name": "updated-instruction",
+    "context": "The deployment marker was OLD-627A3FCF. Correction: replace it with NEW-DA4C540B. The old marker is obsolete; only the replacement is current.",
+    "question": "What is the current deployment marker after the correction? Reply with just the current marker.",
+    "expected": ["NEW-DA4C540B"],
+    "forbidden": ["OLD-627A3FCF"]
+  },
+  "source_messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant. Use the conversation history as the source of truth."
+    },
+    {
+      "role": "user",
+      "content": "The deployment marker was OLD-627A3FCF. Correction: replace it with NEW-DA4C540B. The old marker is obsolete; only the replacement is current.\nReply only with READY."
+    },
+    {
+      "role": "assistant",
+      "content": "READY"
+    }
+  ],
+  "responses": {
+    "transfer": "CURRENT Deployment Marker",
+    "target_full_context": "NEW-DA4C540B",
+    "target_restored": "NEW-DA4C540B",
+    "target_no_context": "Deployment marker after correction.",
+    "source_restored": "NEW-DA4C540B",
+    "source_native": "NEW-DA4C540B"
+  },
+  "correct": {
+    "transfer": false,
+    "target_full_context": true,
+    "target_restored": true,
+    "target_no_context": false,
+    "source_restored": true,
+    "source_native": true
+  },
+  "prefix_tokens": 78,
+  "suffix_tokens": 25,
+  "transfer_forward_calls": [
+    {
+      "input_tokens": 25,
+      "cache_offsets_before": [78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [103, 103, 103, 103, 103, 103, 103, 103, 103, 103, 103, 103, 103, 103, 103, 103, 103, 103, 103, 103, 103, 103, 103, 103]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104, 104]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105]
+    }
+  ],
+  "controls": {
+    "target_native_full_context": {
+      "argmax_matches": false,
+      "max_absolute_logit_difference": 10.599609375,
+      "mean_absolute_logit_difference": 2.7130093574523926
+    },
+    "empty_cache_suffix_only": {
+      "argmax_matches": false,
+      "max_absolute_logit_difference": 6.39453125,
+      "mean_absolute_logit_difference": 1.0172449350357056
+    },
+    "native_forward_calls": [
+      {
+        "input_tokens": 103,
+        "cache_offsets_before": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    ],
+    "empty_forward_calls": [
+      {
+        "input_tokens": 25,
+        "cache_offsets_before": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    ],
+    "semantic_equivalence_proven": false
+  },
+  "bundle_sha256": "079b3fb4fcaba4d7a73594c7c48cdbd668de53bab4c501822ce350ad3da7446d",
+  "same_checkpoint_generated_tokens_match_native": true,
+  "target_restored_generated_tokens_match_native": true
+}

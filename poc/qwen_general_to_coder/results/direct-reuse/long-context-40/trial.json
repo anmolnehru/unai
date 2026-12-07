@@ -1,0 +1,91 @@
+{
+  "name": "long-context-40",
+  "case": {
+    "name": "long-context-40",
+    "context": "Remember: the release marker is OSPREY-D4269BBA.\nBackground note 0: regular maintenance proceeds according to the documented schedule.\nBackground note 1: regular maintenance proceeds according to the documented schedule.\nBackground note 2: regular maintenance proceeds according to the documented schedule.\nBackground note 3: regular maintenance proceeds according to the documented schedule.\nBackground note 4: regular maintenance proceeds according to the documented schedule.\nBackground note 5: regular maintenance proceeds according to the documented schedule.\nBackground note 6: regular maintenance proceeds according to the documented schedule.\nBackground note 7: regular maintenance proceeds according to the documented schedule.\nBackground note 8: regular maintenance proceeds according to the documented schedule.\nBackground note 9: regular maintenance proceeds according to the documented schedule.\nBackground note 10: regular maintenance proceeds according to the documented schedule.\nBackground note 11: regular maintenance proceeds according to the documented schedule.\nBackground note 12: regular maintenance proceeds according to the documented schedule.\nBackground note 13: regular maintenance proceeds according to the documented schedule.\nBackground note 14: regular maintenance proceeds according to the documented schedule.\nBackground note 15: regular maintenance proceeds according to the documented schedule.\nBackground note 16: regular maintenance proceeds according to the documented schedule.\nBackground note 17: regular maintenance proceeds according to the documented schedule.\nBackground note 18: regular maintenance proceeds according to the documented schedule.\nBackground note 19: regular maintenance proceeds according to the documented schedule.\nBackground note 20: regular maintenance proceeds according to the documented schedule.\nBackground note 21: regular maintenance proceeds according to the documented schedule.\nBackground note 22: regular maintenance proceeds according to the documented schedule.\nBackground note 23: regular maintenance proceeds according to the documented schedule.\nBackground note 24: regular maintenance proceeds according to the documented schedule.\nBackground note 25: regular maintenance proceeds according to the documented schedule.\nBackground note 26: regular maintenance proceeds according to the documented schedule.\nBackground note 27: regular maintenance proceeds according to the documented schedule.\nBackground note 28: regular maintenance proceeds according to the documented schedule.\nBackground note 29: regular maintenance proceeds according to the documented schedule.\nBackground note 30: regular maintenance proceeds according to the documented schedule.\nBackground note 31: regular maintenance proceeds according to the documented schedule.\nBackground note 32: regular maintenance proceeds according to the documented schedule.\nBackground note 33: regular maintenance proceeds according to the documented schedule.\nBackground note 34: regular maintenance proceeds according to the documented schedule.\nBackground note 35: regular maintenance proceeds according to the documented schedule.\nBackground note 36: regular maintenance proceeds according to the documented schedule.\nBackground note 37: regular maintenance proceeds according to the documented schedule.\nBackground note 38: regular maintenance proceeds according to the documented schedule.\nBackground note 39: regular maintenance proceeds according to the documented schedule.",
+    "question": "What is the exact release marker from the beginning of the conversation? Reply with just the marker.",
+    "expected": ["OSPREY-D4269BBA"]
+  },
+  "source_messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant. Use the conversation history as the source of truth."
+    },
+    {
+      "role": "user",
+      "content": "Remember: the release marker is OSPREY-D4269BBA.\nBackground note 0: regular maintenance proceeds according to the documented schedule.\nBackground note 1: regular maintenance proceeds according to the documented schedule.\nBackground note 2: regular maintenance proceeds according to the documented schedule.\nBackground note 3: regular maintenance proceeds according to the documented schedule.\nBackground note 4: regular maintenance proceeds according to the documented schedule.\nBackground note 5: regular maintenance proceeds according to the documented schedule.\nBackground note 6: regular maintenance proceeds according to the documented schedule.\nBackground note 7: regular maintenance proceeds according to the documented schedule.\nBackground note 8: regular maintenance proceeds according to the documented schedule.\nBackground note 9: regular maintenance proceeds according to the documented schedule.\nBackground note 10: regular maintenance proceeds according to the documented schedule.\nBackground note 11: regular maintenance proceeds according to the documented schedule.\nBackground note 12: regular maintenance proceeds according to the documented schedule.\nBackground note 13: regular maintenance proceeds according to the documented schedule.\nBackground note 14: regular maintenance proceeds according to the documented schedule.\nBackground note 15: regular maintenance proceeds according to the documented schedule.\nBackground note 16: regular maintenance proceeds according to the documented schedule.\nBackground note 17: regular maintenance proceeds according to the documented schedule.\nBackground note 18: regular maintenance proceeds according to the documented schedule.\nBackground note 19: regular maintenance proceeds according to the documented schedule.\nBackground note 20: regular maintenance proceeds according to the documented schedule.\nBackground note 21: regular maintenance proceeds according to the documented schedule.\nBackground note 22: regular maintenance proceeds according to the documented schedule.\nBackground note 23: regular maintenance proceeds according to the documented schedule.\nBackground note 24: regular maintenance proceeds according to the documented schedule.\nBackground note 25: regular maintenance proceeds according to the documented schedule.\nBackground note 26: regular maintenance proceeds according to the documented schedule.\nBackground note 27: regular maintenance proceeds according to the documented schedule.\nBackground note 28: regular maintenance proceeds according to the documented schedule.\nBackground note 29: regular maintenance proceeds according to the documented schedule.\nBackground note 30: regular maintenance proceeds according to the documented schedule.\nBackground note 31: regular maintenance proceeds according to the documented schedule.\nBackground note 32: regular maintenance proceeds according to the documented schedule.\nBackground note 33: regular maintenance proceeds according to the documented schedule.\nBackground note 34: regular maintenance proceeds according to the documented schedule.\nBackground note 35: regular maintenance proceeds according to the documented schedule.\nBackground note 36: regular maintenance proceeds according to the documented schedule.\nBackground note 37: regular maintenance proceeds according to the documented schedule.\nBackground note 38: regular maintenance proceeds according to the documented schedule.\nBackground note 39: regular maintenance proceeds according to the documented schedule.\nReply only with READY."
+    },
+    {
+      "role": "assistant",
+      "content": "READY"
+    }
+  ],
+  "responses": {
+    "transfer": "# Release Marker",
+    "target_full_context": "OSPREY-D4269BBA",
+    "target_restored": "OSPREY-D4269BBA",
+    "target_no_context": "v1.0",
+    "source_restored": "OSPREY-D4269BBA",
+    "source_native": "OSPREY-D4269BBA"
+  },
+  "correct": {
+    "transfer": false,
+    "target_full_context": true,
+    "target_restored": true,
+    "target_no_context": false,
+    "source_restored": true,
+    "source_native": true
+  },
+  "prefix_tokens": 644,
+  "suffix_tokens": 27,
+  "transfer_forward_calls": [
+    {
+      "input_tokens": 27,
+      "cache_offsets_before": [644, 644, 644, 644, 644, 644, 644, 644, 644, 644, 644, 644, 644, 644, 644, 644, 644, 644, 644, 644, 644, 644, 644, 644]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [671, 671, 671, 671, 671, 671, 671, 671, 671, 671, 671, 671, 671, 671, 671, 671, 671, 671, 671, 671, 671, 671, 671, 671]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [672, 672, 672, 672, 672, 672, 672, 672, 672, 672, 672, 672, 672, 672, 672, 672, 672, 672, 672, 672, 672, 672, 672, 672]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [673, 673, 673, 673, 673, 673, 673, 673, 673, 673, 673, 673, 673, 673, 673, 673, 673, 673, 673, 673, 673, 673, 673, 673]
+    }
+  ],
+  "controls": {
+    "target_native_full_context": {
+      "argmax_matches": false,
+      "max_absolute_logit_difference": 11.9609375,
+      "mean_absolute_logit_difference": 1.5016266107559204
+    },
+    "empty_cache_suffix_only": {
+      "argmax_matches": false,
+      "max_absolute_logit_difference": 7.7579345703125,
+      "mean_absolute_logit_difference": 1.2772786617279053
+    },
+    "native_forward_calls": [
+      {
+        "input_tokens": 512,
+        "cache_offsets_before": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      },
+      {
+        "input_tokens": 159,
+        "cache_offsets_before": [512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512]
+      }
+    ],
+    "empty_forward_calls": [
+      {
+        "input_tokens": 27,
+        "cache_offsets_before": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    ],
+    "semantic_equivalence_proven": false
+  },
+  "bundle_sha256": "8b27002ad5e31a70ce0d015b862268a9ed939afa0473cefb325ddefb05ee3e86",
+  "same_checkpoint_generated_tokens_match_native": true,
+  "target_restored_generated_tokens_match_native": true
+}

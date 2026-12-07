@@ -60,3 +60,7 @@ This validates a checkpoint after a completed assistant turn under greedy decodi
 ## Cross-model Qwen KV-cache experiment
 
 See [qwen_cross_model/README.md](qwen_cross_model/README.md) for the isolated trained Qwen2.5 base → Instruct experiment, reproduction commands, controls and recorded results.
+
+## General → Coder failure baseline
+
+See [qwen_general_to_coder/README.md](qwen_general_to_coder/README.md) for the separate Qwen2.5-Instruct → Qwen2.5-Coder-Instruct direct-cache baseline (0/10 versus 10/10 with full text), fixed evaluation cases and controls. Translator training is a future step.

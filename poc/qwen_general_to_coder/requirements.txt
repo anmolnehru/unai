@@ -1,0 +1,2 @@
+# Same runtime as the isolated cache helpers.
+-r ../qwen_cross_model/requirements.txt
