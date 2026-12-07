@@ -70,7 +70,7 @@ A passing answer must contain every expected literal value, case-insensitively,
 and no forbidden obsolete value. Additional prose is allowed, but punctuation
 inside an identifier must match. Near-misses remain failures.
 
-| Case and source context | Follow-up question | Expected value(s) | KV cache translator | Result / difference |
+| Case and source context | Follow-up question | Expected value(s) | Actual response with KV cache translator | Result / difference |
 | --- | --- | --- | --- | --- |
 | **single-fact-1**<br><code>The exact project handoff token is RAVEN-ACD13FDB.</code> | <code>What is the exact project handoff token? Reply with just the token.</code> | <code>RAVEN-ACD13FDB</code> | <code>RAVENACD13FDB</code> | FAIL — missing one hyphen. |
 | **single-fact-2**<br><code>The exact project handoff token is RAVEN-5E464564.</code> | <code>What is the exact project handoff token? Reply with just the token.</code> | <code>RAVEN-5E464564</code> | <code>RAVEN5E4645</code> | FAIL — missing the hyphen and final `64` (3 characters). |
