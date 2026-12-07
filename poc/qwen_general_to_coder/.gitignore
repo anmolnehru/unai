@@ -1,0 +1,8 @@
+# Locally trained tensors and sufficient statistics; manifests record hashes.
+results/translator-training*/*.npz
+# Deterministic prefix corpus is regenerated from translator/data.py and seed.
+results/translator-training*/*.jsonl
+# Duplicates of trials already included in the aggregate evaluation report.
+results/translator-evaluation*/*/trial.json
+# Full evidence is committed as a lossless .json.gz archive.
+results/translator-evaluation*/report.json

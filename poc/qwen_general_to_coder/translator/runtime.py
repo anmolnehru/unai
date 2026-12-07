@@ -1,0 +1,110 @@
+"""Apply trained post-RoPE affine maps to restored MLX caches.
+
+Every invocation loads a fresh source cache. Only new suffix tokens are passed
+to the target model; transcript tokenization is solely for boundary validation.
+"""
+import hashlib
+import tempfile
+from pathlib import Path
+import numpy as np
+from poc.qwen_cross_model.cache import (
+    MeasuredModel, _forward, _prefill, _tokens, cache_layout,
+    compatibility_mismatches, read_cache_bundle,
+)
+
+
+def load_translator(path, training_report):
+    path = Path(path)
+    matches = [c for c in training_report['checkpoints'] if c['weights_file'] == path.name]
+    if len(matches) != 1 or hashlib.sha256(path.read_bytes()).hexdigest() != matches[0]['weights_sha256']:
+        raise ValueError('Unknown or modified translator artifact')
+    with np.load(path, allow_pickle=False) as data:
+        weights, bias = data['weights'], data['bias']
+    if (list(weights.shape) != training_report['method']['weight_shape'] or
+            list(bias.shape) != training_report['method']['bias_shape'] or
+            not np.isfinite(weights).all() or not np.isfinite(bias).all()):
+        raise ValueError('Invalid translator shape or non-finite parameters')
+    return weights, bias, matches[0]
+
+
+def transform_cache(cache, weights, bias, xp):
+    """Row-vector maps; axis order layer, K/V, head, input/output dimension."""
+    if len(cache) != weights.shape[0] or weights.shape[:3] != bias.shape[:3]:
+        raise ValueError('Translator and cache layer counts differ')
+    for index, layer in enumerate(cache):
+        keys, values = layer.keys_and_values()
+        offset = int(layer.offset)
+        mapped = []
+        for kind, tensor in enumerate((keys, values)):
+            if (tensor.shape[0] != 1 or tensor.shape[1] != weights.shape[2] or
+                    tensor.shape[2] != offset or tensor.shape[3] != weights.shape[3]):
+                raise ValueError('Translator and cache tensor shapes differ')
+            # Float32 transform, cast back to the cache runtime's original dtype.
+            output = (tensor[0].astype(xp.float32) @ xp.array(weights[index, kind]) +
+                      xp.array(bias[index, kind])[:, None, :])[None].astype(tensor.dtype)
+            mapped.append(output)
+        layer.state = (mapped[0], mapped[1], offset)
+
+
+def answer_from_bundle(model, tokenizer, target_signature, bundle, question, *,
+                       training_report, translator=None, max_tokens=64):
+    import mlx.core as mx
+    from mlx_lm.models.cache import load_prompt_cache
+    _, descriptor, raw = read_cache_bundle(Path(bundle))
+    source_signature = descriptor['signature']
+    for role, signature in [('source', source_signature), ('target', target_signature)]:
+        trained = training_report[role + '_signature']
+        for field in ('checkpoint_sha256', 'config', 'tokenizer_sha256', 'chat_template_sha256'):
+            if signature[field] != trained[field]:
+                raise ValueError(f'{role} {field} differs from translator training')
+    if compatibility_mismatches(source_signature, target_signature):
+        raise ValueError('Source and target runtime layouts differ')
+    prefix = descriptor['prefix_token_ids']
+    if _tokens(tokenizer, descriptor['messages'], False) != prefix:
+        raise ValueError('Target prefix tokenization differs')
+    full = _tokens(tokenizer, descriptor['messages'] + [{'role': 'user', 'content': question}], True)
+    if full[:len(prefix)] != prefix or len(full) <= len(prefix):
+        raise ValueError('Question does not preserve cached prefix boundary')
+    suffix = full[len(prefix):]
+    with tempfile.TemporaryDirectory(prefix='unai-translated-kv-') as directory:
+        path = Path(directory) / 'cache.safetensors'
+        path.write_bytes(raw)
+        cache = load_prompt_cache(str(path))
+    before = cache_layout(cache, target_signature, len(prefix))
+    if before != descriptor['layers']:
+        raise ValueError('Restored source cache differs from recorded layout')
+    checkpoint = None
+    if translator is not None:
+        weights, bias, checkpoint = load_translator(translator, training_report)
+        transform_cache(cache, weights, bias, mx)
+        mx.eval([layer.state for layer in cache])
+        if not all(bool(mx.all(mx.isfinite(t)).item()) for layer in cache for t in layer.keys_and_values()):
+            raise ValueError('Translation produced non-finite cache tensors')
+    after = cache_layout(cache, target_signature, len(prefix))
+    if before != after:
+        raise ValueError('Translation altered cache layout or offsets')
+    measured = MeasuredModel(model)
+    logits = _prefill(measured, suffix, cache)
+    generated = []
+    for _ in range(max_tokens):
+        token = int(mx.argmax(logits, axis=-1).item())
+        if token in tokenizer.eos_token_ids:
+            break
+        generated.append(token)
+        if len(generated) < max_tokens:
+            logits = _forward(measured, [token], cache)
+    first = measured.calls[0]
+    if first['input_tokens'] != len(suffix) or first['cache_offsets_before'] != [len(prefix)] * len(cache):
+        raise ValueError('Target did not start with the restored prefix and suffix-only input')
+    return {'mode': 'affine_translated_cache' if translator else 'direct_cache_reuse',
+            'translator_file': str(translator) if translator else None,
+            'translator_sha256': checkpoint['weights_sha256'] if checkpoint else None,
+            'translator_training_prefixes': checkpoint['training_prefixes'] if checkpoint else None,
+            'source_checkpoint_sha256': source_signature['checkpoint_sha256'],
+            'target_checkpoint_sha256': target_signature['checkpoint_sha256'],
+            'source_bundle_sha256': hashlib.sha256(Path(bundle).read_bytes()).hexdigest(),
+            'prefix_tokens': len(prefix), 'suffix_tokens': len(suffix),
+            'prefix_replayed_in_target': False, 'restored_layers': after,
+            'target_forward_calls': measured.calls,
+            'generated_token_ids': generated, 'response': tokenizer.decode(generated),
+            'exact_continuation': False}
