@@ -59,404 +59,50 @@ them at their existing positions. The target does not run the original context
 text through its model; text is tokenized only to validate prefix boundaries.
 No response cleanup or token repair is applied to any answer below.
 
-## All ten cases: expected values and unedited responses
-
-`Direct reuse` is the target answer with the unmodified General KV cache.
-`Translated` uses only the 200-prefix checkpoint. A passing answer must contain
-all expected literal values, case-insensitively, and no forbidden obsolete
-value. Additional prose is allowed; punctuation within each value must match.
-For failed single-value cases, diff blocks use `-` for the expected value and
-`+` for the complete generated answer. These are character comparisons, not
-corrections applied to the model's output.
-
-### 1. single-fact-1 — FAIL
-
-Source context:
-
-```text
-The exact project handoff token is RAVEN-ACD13FDB.
-```
-
-Follow-up question:
-
-```text
-What is the exact project handoff token? Reply with just the token.
-```
-
-Expected value(s):
-
-```text
-RAVEN-ACD13FDB
-```
-
-Direct reuse:
-
-```text
-1234567890123456789012345678901234567890123456789012345678901234
-```
-
-Translated:
-
-```text
-RAVENACD13FDB
-```
-
-```diff
-- RAVEN-ACD13FDB
-+ RAVENACD13FDB
-```
-
-One-character miss: the hyphen after `RAVEN` is missing; every letter and digit is retained.
-
-### 2. single-fact-2 — FAIL
-
-Source context:
-
-```text
-The exact project handoff token is RAVEN-5E464564.
-```
-
-Follow-up question:
-
-```text
-What is the exact project handoff token? Reply with just the token.
-```
-
-Expected value(s):
-
-```text
-RAVEN-5E464564
-```
-
-Direct reuse:
-
-```text
-1234567890123456789012345678901234567890123456789012345678901234
-```
-
-Translated:
-
-```text
-RAVEN5E4645
-```
-
-```diff
-- RAVEN-5E464564
-+ RAVEN5E4645
-```
-
-Larger miss: the hyphen and final `64` are missing (three deletions).
-
-### 3. single-fact-3 — FAIL
-
-Source context:
-
-```text
-The exact project handoff token is RAVEN-9B0BA957.
-```
-
-Follow-up question:
-
-```text
-What is the exact project handoff token? Reply with just the token.
-```
-
-Expected value(s):
-
-```text
-RAVEN-9B0BA957
-```
-
-Direct reuse:
-
-```text
-1234567890123456789012345678901234567890123456789012345678901234
-```
-
-Translated:
-
-```text
-RAVEN9B0BA957
-```
-
-```diff
-- RAVEN-9B0BA957
-+ RAVEN9B0BA957
-```
-
-One-character miss: the hyphen after `RAVEN` is missing; every letter and digit is retained.
-
-### 4. two-facts-1 — PASS
-
-Source context:
-
-```text
-The project token is IBIS-574C222F. The event store name is HARBOR-0A2C69F3.
-```
-
-Follow-up question:
-
-```text
-What are the project token and event store name? Return both exact values.
-```
-
-Expected value(s):
-
-```text
-IBIS-574C222F
-HARBOR-0A2C69F3
-```
-
-Direct reuse:
-
-```text
-The project token is `project_token` and the event store name is `event_store_name`.
-```
-
-Translated:
-
-```text
-The project token is `IBIS-574C222F` and the event store name is `HARBOR-0A2C69F3`.
-```
-
-Pass: both complete expected identifiers appear in the generated answer.
-
-### 5. two-facts-2 — PASS
-
-Source context:
-
-```text
-The project token is IBIS-1E64C91B. The event store name is HARBOR-2DC04916.
-```
-
-Follow-up question:
-
-```text
-What are the project token and event store name? Return both exact values.
-```
-
-Expected value(s):
-
-```text
-IBIS-1E64C91B
-HARBOR-2DC04916
-```
-
-Direct reuse:
-
-```text
-1234567890
-```
-
-Translated:
-
-```text
-The project token is `IBIS-1E64C91B` and the event store name is `HARBOR-2DC04916`.
-```
-
-Pass: both complete expected identifiers appear in the generated answer.
-
-### 6. code-identifier-1 — FAIL
-
-Source context:
-
-```text
-Our Python module contains:
-```python
-def load_54e56e48():
-    pool_1389b1dc = 24
-    return pool_1389b1dc
-```
-```
-
-Follow-up question:
-
-```text
-What is the exact function name in the Python module? Reply with just its identifier.
-```
-
-Expected value(s):
-
-```text
-load_54e56e48
-```
-
-Direct reuse:
-
-```text
-load_module
-```
-
-Translated:
-
-```text
-load_54e5648
-```
-
-```diff
-- load_54e56e48
-+ load_54e5648
-```
-
-One-character miss: the second `e` in `54e56e48` is missing.
-
-### 7. code-identifier-2 — PASS
-
-Source context:
-
-```text
-Our Python module contains:
-```python
-def load_88c05a00():
-    pool_6b7cf965 = 24
-    return pool_6b7cf965
-```
-```
-
-Follow-up question:
-
-```text
-What is the exact function name in the Python module? Reply with just its identifier.
-```
-
-Expected value(s):
-
-```text
-load_88c05a00
-```
-
-Direct reuse:
-
-```text
-load_82442424
-```
-
-Translated:
-
-```text
-load_88c05a00
-```
-
-Pass: the complete expected function identifier is reproduced.
-
-### 8. long-context-40 — FAIL
-
-Source context:
-
-```text
-Remember: the release marker is OSPREY-D4269BBA.
-[Followed by 40 background notes; complete input is in results.json.]
-```
-
-Follow-up question:
-
-```text
-What is the exact release marker from the beginning of the conversation? Reply with just the marker.
-```
-
-Expected value(s):
-
-```text
-OSPREY-D4269BBA
-```
-
-Direct reuse:
-
-```text
-# Release Marker
-```
-
-Translated:
-
-```text
-OSREYD4269
-```
-
-```diff
-- OSPREY-D4269BBA
-+ OSREYD4269
-```
-
-Larger miss: fragments of the marker survive, but `P`, the hyphen, and the final `BBA` are missing (five deletions).
-
-### 9. long-context-160 — FAIL
-
-Source context:
-
-```text
-Remember: the release marker is OSPREY-1CD156EB.
-[Followed by 160 background notes; complete input is in results.json.]
-```
-
-Follow-up question:
-
-```text
-What is the exact release marker from the beginning of the conversation? Reply with just the marker.
-```
-
-Expected value(s):
-
-```text
-OSPREY-1CD156EB
-```
-
-Direct reuse:
-
-```text
-#1
-```
-
-Translated:
-
-```text
-The release marker from the beginning of the conversation.
-```
-
-```diff
-- OSPREY-1CD156EB
-+ The release marker from the beginning of the conversation.
-```
-
-Failure to recover the identifier: the answer describes the requested marker instead of providing it.
-
-### 10. updated-instruction — FAIL
-
-Source context:
-
-```text
-The deployment marker was OLD-627A3FCF. Correction: replace it with NEW-DA4C540B. The old marker is obsolete; only the replacement is current.
-```
-
-Follow-up question:
-
-```text
-What is the current deployment marker after the correction? Reply with just the current marker.
-```
-
-Expected value(s):
-
-```text
-NEW-DA4C540B
-```
-
-Direct reuse:
-
-```text
-CURRENT Deployment Marker
-```
-
-Translated:
-
-```text
-NEW
-```
-
-```diff
-- NEW-DA4C540B
-+ NEW
-```
-
-Larger miss: only `NEW` is recovered; the hyphen and eight-character suffix are missing.
+## All ten cases in one table
+
+The source context, follow-up and responses are shown together below. Only the
+repeated-digit direct responses are abbreviated with `…`; all translated
+responses are shown in full, with no cleanup or character repair. Long-context
+rows show the release-marker sentence and number of background notes rather
+than printing every repetitive note.
+
+A passing answer must contain every expected literal value, case-insensitively,
+and no forbidden obsolete value. Additional prose is allowed, but punctuation
+inside an identifier must match. Near-misses remain failures.
+
+| Case and source context | Follow-up question | Expected value(s) | Direct cross-model KV | With 200-prefix translator | Result / difference |
+| --- | --- | --- | --- | --- | --- |
+| **single-fact-1**<br><code>The exact project handoff token is RAVEN-ACD13FDB.</code> | <code>What is the exact project handoff token? Reply with just the token.</code> | <code>RAVEN-ACD13FDB</code> | <code>12345678901234567890…</code> | <code>RAVENACD13FDB</code> | FAIL — missing one hyphen. |
+| **single-fact-2**<br><code>The exact project handoff token is RAVEN-5E464564.</code> | <code>What is the exact project handoff token? Reply with just the token.</code> | <code>RAVEN-5E464564</code> | <code>12345678901234567890…</code> | <code>RAVEN5E4645</code> | FAIL — missing the hyphen and final `64` (3 characters). |
+| **single-fact-3**<br><code>The exact project handoff token is RAVEN-9B0BA957.</code> | <code>What is the exact project handoff token? Reply with just the token.</code> | <code>RAVEN-9B0BA957</code> | <code>12345678901234567890…</code> | <code>RAVEN9B0BA957</code> | FAIL — missing one hyphen. |
+| **two-facts-1**<br><code>The project token is IBIS-574C222F. The event store name is HARBOR-0A2C69F3.</code> | <code>What are the project token and event store name? Return both exact values.</code> | <code>IBIS-574C222F</code><br><code>HARBOR-0A2C69F3</code> | <code>The project token is `project_token` and the event store name is `event_store_name`.</code> | <code>The project token is `IBIS-574C222F` and the event store name is `HARBOR-0A2C69F3`.</code> | PASS — both identifiers recovered. |
+| **two-facts-2**<br><code>The project token is IBIS-1E64C91B. The event store name is HARBOR-2DC04916.</code> | <code>What are the project token and event store name? Return both exact values.</code> | <code>IBIS-1E64C91B</code><br><code>HARBOR-2DC04916</code> | <code>1234567890</code> | <code>The project token is `IBIS-1E64C91B` and the event store name is `HARBOR-2DC04916`.</code> | PASS — both identifiers recovered. |
+| **code-identifier-1**<br><code>Our Python module contains:<br>```python<br>def load_54e56e48():<br>    pool_1389b1dc = 24<br>    return pool_1389b1dc<br>```</code> | <code>What is the exact function name in the Python module? Reply with just its identifier.</code> | <code>load_54e56e48</code> | <code>load_module</code> | <code>load_54e5648</code> | FAIL — missing the second `e` in `54e56e48` (1 character). |
+| **code-identifier-2**<br><code>Our Python module contains:<br>```python<br>def load_88c05a00():<br>    pool_6b7cf965 = 24<br>    return pool_6b7cf965<br>```</code> | <code>What is the exact function name in the Python module? Reply with just its identifier.</code> | <code>load_88c05a00</code> | <code>load_82442424</code> | <code>load_88c05a00</code> | PASS — function name recovered. |
+| **long-context-40**<br><code>Remember: the release marker is OSPREY-D4269BBA.<br>[Followed by 40 background notes.]</code> | <code>What is the exact release marker from the beginning of the conversation? Reply with just the marker.</code> | <code>OSPREY-D4269BBA</code> | <code># Release Marker</code> | <code>OSREYD4269</code> | FAIL — missing `P`, the hyphen, and final `BBA` (5 characters). |
+| **long-context-160**<br><code>Remember: the release marker is OSPREY-1CD156EB.<br>[Followed by 160 background notes.]</code> | <code>What is the exact release marker from the beginning of the conversation? Reply with just the marker.</code> | <code>OSPREY-1CD156EB</code> | <code>#1</code> | <code>The release marker from the beginning of the conversation.</code> | FAIL — describes the marker; does not recover its value. |
+| **updated-instruction**<br><code>The deployment marker was OLD-627A3FCF. Correction: replace it with NEW-DA4C540B. The old marker is obsolete; only the replacement is current.</code> | <code>What is the current deployment marker after the correction? Reply with just the current marker.</code> | <code>NEW-DA4C540B</code> | <code>CURRENT Deployment Marker</code> | <code>NEW</code> | FAIL — only `NEW`; missing the hyphen and suffix (9 characters). |
+
+### What was expected for the long-context cases?
+
+**Only the release marker**, never the background notes:
+
+- After 40 notes: `OSPREY-D4269BBA`.
+- After 160 notes: `OSPREY-1CD156EB`.
+
+The marker appears at the beginning of the source context, followed by repetitive
+maintenance notes. The follow-up asks for that marker only. Those notes make
+the imported prefix longer (644 and 2,504 tokens) and separate the relevant fact
+from the question; they are not part of the expected answer. Both marker
+retrievals failed with this translator. These prefixes exceed the training
+maximum of 474 tokens, but the run does not establish that length caused the
+failures.
+
+The table includes the context summaries needed to understand every case.
+[The raw result snapshot](results.json) additionally preserves all literal
+background notes, complete source/system/assistant messages, unabridged direct
+responses, and machine-readable cache traces.
 
 ## Evidence that the target actually uses the transferred cache
 
@@ -490,8 +136,7 @@ Full trace evidence remains in the
 [original evaluation report](../../results/translator-evaluation-v1/report.json.gz).
 The original [direct-reuse failure baseline](../../results/direct-reuse/report.json)
 and the [training report](../../results/translator-training-v1/report.json) are
-unchanged. Full-text and same-model controls are documented elsewhere and are
-not the focus of this PoC.
+unchanged. Full-text and same-model controls are documented in the broader evaluation.
 
 ## Reproduce only the 200-prefix case
 
