@@ -1,8 +1,14 @@
 # Qwen general → Qwen-Coder: direct KV reuse baseline
 
 This directory preserves a **failed direct-transfer baseline**, before training
-any cache translator. It is the home for a later translator experiment, which
-must be compared against this baseline using separate training data.
+any cache translator. A separate `translator/` module fits paired-KV mappings
+using new training data; it does not change the baseline results.
+
+## Cross-model translator PoC
+
+The [200-prefix translator PoC](translator/poc_200/README.md) focuses on the
+cross-model result: **0/10 direct reuse → 3/10 translated**, with all ten raw
+response comparisons, the three one-character misses, and the larger failures.
 
 ## Result
 
@@ -142,11 +148,16 @@ It does not modify them, the production CLI, or the bundle implementation.
 python3 -m unittest discover -s poc/qwen_general_to_coder/tests -v
 ```
 
-## Next step, deliberately not implemented here
+## Paired-KV translator training
 
-Train a source → target cache translator using **new training conversations**,
-with held-out validation data. Store its code and results in this same directory
-and compare unchanged direct reuse, translated cache and native target context.
-Keep this baseline and its cases fixed, disclose evaluation reuse, and collect
-additional untouched test cases before claiming generalization. No translator
-or translator training is included in this baseline commit.
+The separate [`translator/`](translator/README.md) module now fits per-layer,
+per-head affine key/value maps using new synthetic input prefixes. It uses
+1,000 training prefixes and 100 validation prefixes, with no follow-up questions
+or answer supervision. The frozen baseline above is unchanged. See the training
+README for the exact method, reproducibility commands, artifacts and limits.
+
+Training loss is not evidence of useful transferred context. The subsequent
+[follow-up evaluation](translator/EVALUATION.md) scores 3/10 for the best
+translator, versus 0/10 direct reuse and 10/10 native target context.
+The ten baseline cases are excluded from training; collect additional untouched
+evaluation cases before claiming generalization.

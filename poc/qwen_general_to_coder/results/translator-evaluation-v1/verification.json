@@ -1,0 +1,13 @@
+{
+  "python": "3.12.13 (main, Mar 20 2026, 00:20:20) [Clang 22.1.1 ]",
+  "weights_unchanged": true,
+  "original_direct_responses_match": true,
+  "own_cache_generated_tokens_match_native": true,
+  "code_sha256": {
+    "poc/qwen_general_to_coder/translator/runtime.py": "a12ec2e7ef635b31d86acd7929e423ead5166ed61d175333b03539e5864627d9",
+    "poc/qwen_general_to_coder/translator/evaluate.py": "5504f4ed42236c7994929e279cf0f62c3f6ff12541f09c9260176c1e408e5695",
+    "poc/qwen_general_to_coder/baseline.py": "987f4992a04f657935fc143d4bff92e09b572e9f609d8ed9887b931c0a6a2f1d",
+    "poc/qwen_cross_model/cache.py": "8a7d9ad6e479b7bf0fdc0f0872b8b966a04e5709cf07f8222e3bf91224d7dbcf",
+    "poc/qwen_cross_model/run.py": "acbafa895df581155a733420fd5820f6ddcaf4e04f141ec7364a2760ec7f71e9"
+  }
+}

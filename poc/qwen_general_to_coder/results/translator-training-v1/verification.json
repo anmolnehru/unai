@@ -1,0 +1,25 @@
+{
+  "schema": "unai.paired-kv-artifact-verification/v1",
+  "artifacts_verified": true,
+  "train_paired_positions": 128000,
+  "validation_paired_positions": 12800,
+  "direct_reuse_validation_mse": 2.122657808401957,
+  "training_target_mean_only_validation_mse": 2.395737169395724,
+  "final_translator_validation_mse": 0.3886328498253105,
+  "reduction_vs_training_target_mean_only": 0.8377815167749243,
+  "checkpoints": [
+    {
+      "training_prefixes": 50,
+      "reloaded_validation_mse": 0.39187166854362426
+    },
+    {
+      "training_prefixes": 200,
+      "reloaded_validation_mse": 0.3881310088484948
+    },
+    {
+      "training_prefixes": 1000,
+      "reloaded_validation_mse": 0.3886328498253105
+    }
+  ],
+  "note": "Mean-only uses final training target means, with no source signal. No follow-up answers evaluated."
+}

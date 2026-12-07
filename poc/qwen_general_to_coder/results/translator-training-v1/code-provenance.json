@@ -1,0 +1,13 @@
+{
+  "python": "3.12.13 (main, Mar 20 2026, 00:20:20) [Clang 22.1.1 ]",
+  "files_sha256": {
+    "poc/qwen_general_to_coder/translator/__init__.py": "fef864f41c89cf9fc171955b9be5d2a97afb1a878070681f1b44ac1387b614da",
+    "poc/qwen_general_to_coder/translator/data.py": "9a563d64b9cc5cdf3134eaa2a793f1a01f1bf1e6aea8f55ec98e9c25d5706b52",
+    "poc/qwen_general_to_coder/translator/regression.py": "590e1e323003f59104f3922bc5bdb9700c42664a77e89b6347d43a9f53554ba6",
+    "poc/qwen_general_to_coder/translator/train.py": "021f9baa6ab524799568096eea0da26d1769b9446283a9c6a5b36febbdf171fa",
+    "poc/qwen_general_to_coder/translator/verify.py": "72cbc476d130c0a3555ea61076be97df5d1309edb697a56994d3314c6b070e6b",
+    "poc/qwen_general_to_coder/translator/requirements.txt": "6d0b3378e48321cd25f33f670bc5142569b70042f8244677f90a0de181752152",
+    "poc/qwen_cross_model/cache.py": "8a7d9ad6e479b7bf0fdc0f0872b8b966a04e5709cf07f8222e3bf91224d7dbcf",
+    "poc/qwen_cross_model/run.py": "acbafa895df581155a733420fd5820f6ddcaf4e04f141ec7364a2760ec7f71e9"
+  }
+}
