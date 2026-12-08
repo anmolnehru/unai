@@ -40,6 +40,34 @@ To include the tracked workspace diff, add `--include-diff` to `capture`. It doe
 
 The importer leaves the source session untouched and creates a fresh Claude session ID. Use `unai import ... --launch` to open it immediately. The destination path can be redirected for a disposable import with `--config-dir`.
 
+### Ollama text-chat transfer
+
+UnAI can capture normal local `ollama run` chats through a transparent local API proxy. Install the shim once:
+
+```sh
+unai install-ollama-capture
+source ~/.zshrc
+```
+
+After reloading the shell, run Ollama as usual from the project directory:
+
+```sh
+ollama run qwen2.5:0.5b
+```
+
+UnAI records each completed chat turn under `.unai/sessions/` in that working directory. To let the next normal Ollama run load a source session automatically, prepare a one-time transfer:
+
+```sh
+unai transfer \
+  --source-model qwen2.5:0.5b \
+  --source-dir . \
+  --target-model smollm2:360m \
+  --prepare
+ollama run smollm2:360m
+```
+
+Run the target command from the target directory (the source directory by default). For Ollama's chat API, the shim attaches the captured source transcript to every target turn because the interactive CLI does not retain proxy-added messages between requests. It consumes the prepared-transfer marker after the first successful response, keeps the source history available for the life of that target run, and records the new target session with a link to its source bundle. This is a transcript bridge: it does not transfer Ollama's KV cache. To launch an UnAI-managed target chat directly instead, omit `--prepare`; add `--prompt "..."` to ask one question and exit. The capture files stay local, and UnAI adds a `.gitignore` inside its session directory so transcripts are not accidentally committed. `unai uninstall-ollama-capture` removes both command shims and the PATH entry.
+
 ### What is and is not transferred
 
 The import is a bridge, not a claim that Claude becomes the Codex model. Historical tool activity is represented in the native conversation; new actions run under Claude Code's current tools and permissions. Codex-only runtime state, hidden system instructions, encrypted reasoning, and server-side/model state cannot be reconstructed from the rollout. The full source records remain available in the `.ctxb` bundle, and the Claude transcript includes a clearly labeled generated transfer note.
