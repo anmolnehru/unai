@@ -17,6 +17,16 @@ from poc.qwen_cross_model.cache import (
 LOGGER = logging.getLogger(__name__)
 
 
+def preview_cache(cache, label):
+    """Log a small real sample, not full tensors or a model-use claim."""
+    keys, values = cache[0].keys_and_values()
+    LOGGER.info('%s tensors: %d layers; showing layer 0, head 0, position 0', label, len(cache))
+    LOGGER.info('K shape: %s; V shape: %s; dtype: %s', list(keys.shape), list(values.shape), str(keys.dtype))
+    for name, tensor in [('K', keys), ('V', values)]:
+        sample = ', '.join(format(float(x), '.5g') for x in tensor[0, 0, 0, :8].tolist())
+        LOGGER.info('%s %s sample (first 8 values, formatted): [%s]', label, name, sample)
+
+
 def load_translator(path, training_report):
     path = Path(path)
     matches = [c for c in training_report['checkpoints'] if c['weights_file'] == path.name]
@@ -51,7 +61,7 @@ def transform_cache(cache, weights, bias, xp):
 
 
 def answer_from_bundle(model, tokenizer, target_signature, bundle, question, *,
-                       training_report, translator=None, max_tokens=64):
+                       training_report, translator=None, max_tokens=64, show_tensors=False):
     import mlx.core as mx
     from mlx_lm.models.cache import load_prompt_cache
     LOGGER.info('Reading source KV cache bundle: %s', bundle)
@@ -79,6 +89,8 @@ def answer_from_bundle(model, tokenizer, target_signature, bundle, question, *,
     if before != descriptor['layers']:
         raise ValueError('Restored source cache differs from recorded layout')
     LOGGER.info('Restored source KV cache: %d layers; cached prefix length: %d tokens per layer', len(cache), len(prefix))
+    if show_tensors:
+        preview_cache(cache, 'Imported source KV')
     checkpoint = None
     if translator is not None:
         weights, bias, checkpoint = load_translator(translator, training_report)
@@ -92,6 +104,8 @@ def answer_from_bundle(model, tokenizer, target_signature, bundle, question, *,
     after = cache_layout(cache, target_signature, len(prefix))
     if before != after:
         raise ValueError('Translation altered cache layout or offsets')
+    if show_tensors and translator is not None:
+        preview_cache(cache, 'Translated target KV')
     LOGGER.info('Follow-up question: %s', question)
     LOGGER.info('Calling target with %d new tokens (question + formatting) and the imported cache', len(suffix))
     measured = MeasuredModel(model)

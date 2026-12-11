@@ -8,3 +8,5 @@ results/translator-evaluation*/*/trial.json
 results/translator-evaluation*/report.json
 # Persistent local model downloads and recordings for the INFO-log demo.
 .local/
+# Personal recording notes are kept locally, outside the shared PoC.
+translator/RECORDING.md

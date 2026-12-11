@@ -139,11 +139,6 @@ The original [direct-reuse failure baseline](../../results/direct-reuse/report.j
 and the [training report](../../results/translator-training-v1/report.json) are
 unchanged. Full-text and same-model controls are documented in the broader evaluation.
 
-## Record a live source → target run
-
-See [the recording commands](../RECORDING.md) for separate source/export and
-target/import processes with INFO logs and unmodified, newly generated answers.
-
 ## Reproduce only the 200-prefix case
 
 With the environment and downloaded checkpoints described in
