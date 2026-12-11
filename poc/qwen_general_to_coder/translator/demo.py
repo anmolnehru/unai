@@ -66,7 +66,7 @@ def export_session(model_dir, session, training, case, show_tensors=False, promp
     LOGGER.info('Source prompt:\n%s', prompt)
     LOGGER.info('Generating source response')
     response = generate_condition(model, tokenizer, messages, max_tokens=24)
-    LOGGER.info('Source response (unmodified):')
+    LOGGER.info('Source response:')
     print(response['response'], flush=True)
     messages.append({'role': 'assistant', 'content': response['response']})
     session.mkdir(parents=True, exist_ok=True)
@@ -100,7 +100,7 @@ def import_session(model_dir, session, training_dir, training, checkpoint, show_
     result = answer_from_bundle(model, tokenizer, signature, session / 'source-cache.ctxb',
                                 question, training_report=training, translator=translator, show_tensors=show_tensors)
     result['question'] = question
-    LOGGER.info('Target response (unmodified):')
+    LOGGER.info('Target response:')
     print(result['response'], flush=True)
     report_path = session / f'target-{checkpoint:04d}.json'
     report_path.write_text(json.dumps(result, indent=2) + '\n')

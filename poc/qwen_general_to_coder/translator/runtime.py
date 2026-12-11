@@ -24,7 +24,7 @@ def preview_cache(cache, label):
     LOGGER.info('K shape: %s; V shape: %s; dtype: %s', list(keys.shape), list(values.shape), str(keys.dtype))
     for name, tensor in [('K', keys), ('V', values)]:
         sample = ', '.join(format(float(x), '.5g') for x in tensor[0, 0, 0, :8].tolist())
-        LOGGER.info('%s %s sample (first 8 values, formatted): [%s]', label, name, sample)
+        LOGGER.info('%s %s vector (first %d of %d components): [%s]', label, name, min(8, tensor.shape[-1]), tensor.shape[-1], sample)
 
 
 def load_translator(path, training_report):
