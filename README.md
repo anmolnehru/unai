@@ -1,15 +1,56 @@
 # UnAI
 
-Portable session context for AI harnesses and model stacks.
+Session-context transfer across AI harnesses and experimental KV-cache transfer between models.
 
 UnAI packages a session as a durable context bundle, then restores it through a native adapter. The bundle keeps both a common event stream and the source runtime's original records, so cross-harness imports can be useful without throwing away details the common format cannot express.
 
-The design has two modes:
+## Repository scope
+
+This repository contains two related lines of work:
+
+| Area | What it transfers | Implementation |
+| --- | --- | --- |
+| **Session context bundles and adapters** | Conversation records, tool calls/results, workspace context, and runtime metadata | Codex → Claude Code adapters and Ollama text-chat transfer on `main` |
+| **Cross-model KV-cache experiments** | Per-layer attention keys and values, with learned mappings between different model checkpoints | General Qwen → Qwen-Coder translator, training code, evaluation runners, and recorded results on the [experiment branch](https://github.com/anmolnehru/unai/tree/feature/qwen-cross-model-kv-transfer/poc/qwen_general_to_coder/translator) |
+
+Session transcript transfer and KV tensor transfer are separate mechanisms. The
+Ollama text-chat adapter described below transfers conversation history; the
+KV-cache translation prototype uses local open-weight inference and explicitly
+supplies translated cache tensors to the target model.
+
+The session-bundle design has two modes:
 
 - **Exact** for compatible model/runtime stacks when required fingerprints and execution state are available.
 - **Bridge** for different harnesses or models, where UnAI reconstructs the richest target-native session it can and reports what did not transfer.
 
 Architecture by itself does not guarantee an exact continuation. A replay needs the model checkpoint, tokenizer, prompt/template, decoding settings, runtime behavior, and the relevant live state. UnAI will not label a transcript-only import exact.
+
+## Cross-model KV-cache translation prototype
+
+The KV-cache prototype and evaluation runners are part of **this repository**.
+The General Qwen → Qwen-Coder implementation currently lives on
+[`feature/qwen-cross-model-kv-transfer`](https://github.com/anmolnehru/unai/tree/feature/qwen-cross-model-kv-transfer),
+not on `main`. Use these direct links to inspect the work:
+
+- [Prototype overview, training method, and reproduction instructions](https://github.com/anmolnehru/unai/tree/feature/qwen-cross-model-kv-transfer/poc/qwen_general_to_coder/translator)
+- [Live source/export and target/import runner (`demo.py`)](https://github.com/anmolnehru/unai/blob/feature/qwen-cross-model-kv-transfer/poc/qwen_general_to_coder/translator/demo.py)
+- [KV translation and target inference (`runtime.py`)](https://github.com/anmolnehru/unai/blob/feature/qwen-cross-model-kv-transfer/poc/qwen_general_to_coder/translator/runtime.py)
+- [Translator fitting (`train.py`)](https://github.com/anmolnehru/unai/blob/feature/qwen-cross-model-kv-transfer/poc/qwen_general_to_coder/translator/train.py) and [evaluation runner (`evaluate.py`)](https://github.com/anmolnehru/unai/blob/feature/qwen-cross-model-kv-transfer/poc/qwen_general_to_coder/translator/evaluate.py)
+- [Results table: expected values, generated responses, and differences](https://github.com/anmolnehru/unai/blob/feature/qwen-cross-model-kv-transfer/poc/qwen_general_to_coder/translator/poc_200/README.md#all-ten-cases-in-one-table)
+
+The source is `Qwen2.5-0.5B-Instruct`; the target is
+`Qwen2.5-Coder-0.5B-Instruct`, using the pinned 4-bit checkpoints documented in
+the experiment. The pipeline processes a conversation on the source, exports
+its KV tensors, applies learned per-layer/per-head affine mappings, and passes
+the translated cache plus follow-up tokens into the target's forward calls.
+The earlier conversation text is not forwarded through the target model on
+this translated-cache path. Neither model's weights are modified.
+
+This is an experimental, model-pair-specific translation approach. Matching
+tensor dimensions does not guarantee that the target can interpret the source
+cache. The linked results document successful retrievals, character-level
+errors, larger failures, and compatibility constraints. The experiment does
+not establish universal KV portability or an exact continuation across models.
 
 ## First working path: Codex → Claude Code
 
