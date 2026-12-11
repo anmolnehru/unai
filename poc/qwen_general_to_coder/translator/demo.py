@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Record source export and target KV translation in independent processes.
+
+INFO lines describe actual operations. Responses are generated live and never
+filtered, repaired or replaced by stored results. Neither phase runs full-text
+or same-model comparison conditions. Export recomputes the source KV cache
+from the newly generated exchange using the existing exporter.
+"""
+import argparse
+import json
+import logging
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+from poc.qwen_cross_model.cache import export_cache, load_stack, model_signature
+from poc.qwen_cross_model.run import SYSTEM, generate_condition, normalized_config
+from poc.qwen_general_to_coder.baseline import MODELS
+from poc.qwen_general_to_coder.translator.runtime import answer_from_bundle, load_translator
+
+HERE = Path(__file__).resolve().parents[1]
+LOGGER = logging.getLogger('poc.qwen_general_to_coder.translator.demo')
+
+
+def configure_logging():
+    logging.basicConfig(level=logging.WARNING, format='[%(levelname)s] %(message)s', stream=sys.stdout)
+    logging.getLogger('poc.qwen_general_to_coder.translator').setLevel(logging.INFO)
+
+
+def checked_stack(path, training, role):
+    LOGGER.info('Loading %s model: %s', role, MODELS[role]['model_id'])
+    LOGGER.info('Checkpoint directory: %s', path)
+    model, tokenizer, config = load_stack(str(path))
+    if role == 'source':
+        tokenizer.chat_template = training['normalization']['shared_template']
+    normalized, _ = normalized_config(config)
+    signature = model_signature(model, tokenizer, normalized)
+    for field in ('checkpoint_sha256', 'config', 'tokenizer_sha256', 'chat_template_sha256'):
+        if signature[field] != training[role + '_signature'][field]:
+            raise ValueError(f'{role} {field} differs from translator training')
+    LOGGER.info('%s model loaded; weight fingerprint: %s', role.capitalize(), signature['checkpoint_sha256'][:16])
+    return model, tokenizer, normalized, signature
+
+
+def download_models(model_dir):
+    from huggingface_hub import snapshot_download
+    for role, item in MODELS.items():
+        LOGGER.info('Downloading %s: %s at revision %s', role, item['model_id'], item['revision'])
+        snapshot_download(item['model_id'], revision=item['revision'], local_dir=model_dir / role,
+                          allow_patterns=['*.json', '*.safetensors', '*.txt', '*.jinja'], max_workers=2)
+    LOGGER.info('Pinned source and target checkpoints saved under %s', model_dir)
+
+
+def export_session(model_dir, session, training, case):
+    if session.exists() and any(session.iterdir()):
+        raise ValueError('Session directory is not empty; choose a new session to preserve earlier runs')
+    model, tokenizer, config, _ = checked_stack(model_dir / 'source', training, 'source')
+    prompt = case['context'] + '\nReply only with READY.'
+    messages = [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': prompt}]
+    LOGGER.info('Source prompt:\n%s', prompt)
+    LOGGER.info('Generating source response')
+    response = generate_condition(model, tokenizer, messages, max_tokens=24)
+    LOGGER.info('Source response (unmodified):')
+    print(response['response'], flush=True)
+    messages.append({'role': 'assistant', 'content': response['response']})
+    session.mkdir(parents=True, exist_ok=True)
+    bundle = session / 'source-cache.ctxb'
+    LOGGER.info('Processing the recorded exchange on the source to build the export cache')
+    exported = export_cache(model, tokenizer, config, messages, bundle, model_id=MODELS['source']['model_id'])
+    LOGGER.info('Exported source KV: %d token positions per layer; %d tensor bytes', exported['prefix_tokens'], exported['cache_bytes'])
+    LOGGER.info('Saved %s (ZIP bundle containing Safetensors KV and JSON metadata/history)', bundle)
+    (session / 'source.json').write_text(json.dumps({'case': case, 'messages': messages, 'source_generation': response, 'export': exported}, indent=2) + '\n')
+    LOGGER.info('Source export finished. Start the import command with session: %s', session)
+
+
+def import_session(model_dir, session, training_dir, training, checkpoint):
+    translator = training_dir / f'translator-{checkpoint:04d}.npz'
+    load_translator(translator, training)
+    # The recorded source text is used by the shared importer for token-boundary
+    # checks, but is never forwarded through the target transformer in this path.
+    recorded = json.loads((session / 'source.json').read_text())
+    model, tokenizer, _, signature = checked_stack(model_dir / 'target', training, 'target')
+    result = answer_from_bundle(model, tokenizer, signature, session / 'source-cache.ctxb',
+                                recorded['case']['question'], training_report=training, translator=translator)
+    LOGGER.info('Target response (unmodified):')
+    print(result['response'], flush=True)
+    report_path = session / f'target-{checkpoint:04d}.json'
+    report_path.write_text(json.dumps(result, indent=2) + '\n')
+    LOGGER.info('Saved target response and forward-call records: %s', report_path)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('action', choices=['download', 'export', 'import'])
+    p.add_argument('--model-dir', type=Path, required=True, help='Contains source/ and target/ checkpoint directories')
+    p.add_argument('--session', type=Path, help='New export directory, or existing directory to import')
+    p.add_argument('--training-dir', type=Path, default=HERE / 'results/translator-training-v1')
+    p.add_argument('--checkpoint-prefixes', type=int, default=200)
+    p.add_argument('--case', default='two-facts-1', help='Named case from the original cases.json; used during export')
+    a = p.parse_args()
+    if a.action != 'download' and a.session is None:
+        p.error('--session is required for export and import')
+    configure_logging()
+    if a.action == 'download':
+        download_models(a.model_dir.expanduser().resolve())
+        return
+    training = json.loads((a.training_dir / 'report.json').read_text())
+    if training['status'] != 'completed':
+        raise ValueError('Training incomplete')
+    model_dir, session = a.model_dir.expanduser().resolve(), a.session.expanduser().resolve()
+    if a.action == 'export':
+        matches = [c for c in json.loads((HERE / 'cases.json').read_text()) if c['name'] == a.case]
+        if len(matches) != 1:
+            p.error('Unknown case; see cases.json')
+        export_session(model_dir, session, training, matches[0])
+    else:
+        import_session(model_dir, session, a.training_dir, training, a.checkpoint_prefixes)
+
+
+if __name__ == '__main__':
+    main()

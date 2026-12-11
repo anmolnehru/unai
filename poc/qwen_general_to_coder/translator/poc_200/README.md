@@ -103,7 +103,7 @@ The table includes the context summaries needed to understand every case.
 background notes, complete source/system/assistant messages, unabridged direct
 responses, and machine-readable cache traces.
 
-## Evidence that the target actually uses the transferred cache
+## How the cache and follow-up were supplied
 
 [The focused result snapshot](results.json) retains each case's raw source
 messages, follow-up, expected values, direct and translated answers, first
@@ -127,15 +127,22 @@ It records the original evaluation report's SHA-256 and the translator hash.
 Every first forward call starts with all 24 cache offsets equal to the prefix
 length above, and its input contains only the follow-up suffix. The suffix
 includes chat formatting in addition to the natural-language question. The
-follow-up does not contain the expected identifiers. These traces verify cache
-injection; the recovered identifiers demonstrate useful but incomplete transfer
-on this diagnostic set.
+follow-up does not contain the expected identifiers. We supplied the restored, translated cache through MLX-LM's `cache` argument
+and passed only the follow-up tokens to the target model. These records describe
+that call; cache length or growth alone does not establish useful reuse or
+which cached vectors caused particular output words. The table above records
+the answers we observed.
 
 Full trace evidence remains in the
 [original evaluation report](../../results/translator-evaluation-v1/report.json.gz).
 The original [direct-reuse failure baseline](../../results/direct-reuse/report.json)
 and the [training report](../../results/translator-training-v1/report.json) are
 unchanged. Full-text and same-model controls are documented in the broader evaluation.
+
+## Record a live source → target run
+
+See [the recording commands](../RECORDING.md) for separate source/export and
+target/import processes with INFO logs and unmodified, newly generated answers.
 
 ## Reproduce only the 200-prefix case
 
