@@ -64,7 +64,8 @@ def answer_from_bundle(model, tokenizer, target_signature, bundle, question, *,
                        training_report, translator=None, max_tokens=64, show_tensors=False):
     import mlx.core as mx
     from mlx_lm.models.cache import load_prompt_cache
-    LOGGER.info('Reading source KV cache bundle: %s', bundle)
+    LOGGER.info('Loading exported source KV cache')
+    LOGGER.debug('Source cache bundle: %s', bundle)
     _, descriptor, raw = read_cache_bundle(Path(bundle))
     source_signature = descriptor['signature']
     for role, signature in [('source', source_signature), ('target', target_signature)]:
@@ -88,26 +89,28 @@ def answer_from_bundle(model, tokenizer, target_signature, bundle, question, *,
     before = cache_layout(cache, target_signature, len(prefix))
     if before != descriptor['layers']:
         raise ValueError('Restored source cache differs from recorded layout')
-    LOGGER.info('Restored source KV cache: %d layers; cached prefix length: %d tokens per layer', len(cache), len(prefix))
+    LOGGER.info('Loaded source KV cache: %d layers; %d cached tokens per layer', len(cache), len(prefix))
     if show_tensors:
         preview_cache(cache, 'Imported source KV')
     checkpoint = None
     if translator is not None:
         weights, bias, checkpoint = load_translator(translator, training_report)
-        LOGGER.info('Loaded KV cache translator: %s (trained on %d prefixes)', Path(translator).name, checkpoint['training_prefixes'])
+        LOGGER.info('KV cache translator: trained on %d prefixes', checkpoint['training_prefixes'])
+        LOGGER.debug('Translator file: %s', translator)
         LOGGER.info('Applying %d learned key/value mappings across %d layers and %d KV heads', weights.shape[0] * weights.shape[1] * weights.shape[2], weights.shape[0], weights.shape[2])
         transform_cache(cache, weights, bias, mx)
         mx.eval([layer.state for layer in cache])
         if not all(bool(mx.all(mx.isfinite(t)).item()) for layer in cache for t in layer.keys_and_values()):
             raise ValueError('Translation produced non-finite cache tensors')
-        LOGGER.info('KV translation complete; cache dtype and token positions retained')
     after = cache_layout(cache, target_signature, len(prefix))
     if before != after:
         raise ValueError('Translation altered cache layout or offsets')
+    if translator is not None:
+        LOGGER.info('KV translation complete')
     if show_tensors and translator is not None:
         preview_cache(cache, 'Translated target KV')
     LOGGER.info('Follow-up question: %s', question)
-    LOGGER.info('Calling target with %d new tokens (question + formatting) and the imported cache', len(suffix))
+    LOGGER.debug('Calling target with %d new tokens (question + formatting) and the imported cache', len(suffix))
     measured = MeasuredModel(model)
     logits = _prefill(measured, suffix, cache)
     generated = []
@@ -118,7 +121,7 @@ def answer_from_bundle(model, tokenizer, target_signature, bundle, question, *,
         generated.append(token)
         if len(generated) < max_tokens:
             logits = _forward(measured, [token], cache)
-    LOGGER.info('Target generation complete: %d answer tokens', len(generated))
+    LOGGER.debug('Target generation complete: %d answer tokens', len(generated))
     first = measured.calls[0]
     if first['input_tokens'] != len(suffix) or first['cache_offsets_before'] != [len(prefix)] * len(cache):
         raise ValueError('Target did not start with the restored prefix and suffix-only input')
