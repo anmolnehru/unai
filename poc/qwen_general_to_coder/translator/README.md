@@ -54,12 +54,6 @@ paired-KV MSE. Checkpoints after 50, 200 and 1,000 training prefixes each choose
 their own best ridge strength. Training is deterministic closed-form fitting,
 so these are data-size checkpoints, not gradient-training epochs.
 
-## Record a live transfer
-
-See [RECORDING.md](RECORDING.md) for the INFO-log demo: download pinned
-checkpoints, run source generation/export, then target import/translation in a
-separate process. Answers are generated live and remain unmodified.
-
 ## Run
 
 Use Python 3.12 and the optional MLX environment on Apple Silicon:

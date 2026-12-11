@@ -10,14 +10,15 @@ import argparse
 import json
 import logging
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from poc.qwen_cross_model.cache import export_cache, load_stack, model_signature
+from poc.qwen_cross_model.cache import export_cache, load_stack, model_signature, read_cache_bundle
 from poc.qwen_cross_model.run import SYSTEM, generate_condition, normalized_config
 from poc.qwen_general_to_coder.baseline import MODELS
-from poc.qwen_general_to_coder.translator.runtime import answer_from_bundle, load_translator
+from poc.qwen_general_to_coder.translator.runtime import answer_from_bundle, load_translator, preview_cache
 
 HERE = Path(__file__).resolve().parents[1]
 LOGGER = logging.getLogger('poc.qwen_general_to_coder.translator.demo')
@@ -52,7 +53,7 @@ def download_models(model_dir):
     LOGGER.info('Pinned source and target checkpoints saved under %s', model_dir)
 
 
-def export_session(model_dir, session, training, case):
+def export_session(model_dir, session, training, case, show_tensors=False):
     if session.exists() and any(session.iterdir()):
         raise ValueError('Session directory is not empty; choose a new session to preserve earlier runs')
     model, tokenizer, config, _ = checked_stack(model_dir / 'source', training, 'source')
@@ -70,11 +71,19 @@ def export_session(model_dir, session, training, case):
     exported = export_cache(model, tokenizer, config, messages, bundle, model_id=MODELS['source']['model_id'])
     LOGGER.info('Exported source KV: %d token positions per layer; %d tensor bytes', exported['prefix_tokens'], exported['cache_bytes'])
     LOGGER.info('Saved %s (ZIP bundle containing Safetensors KV and JSON metadata/history)', bundle)
+    if show_tensors:
+        from mlx_lm.models.cache import load_prompt_cache
+        _, _, raw = read_cache_bundle(bundle)
+        with tempfile.TemporaryDirectory(prefix='unai-export-preview-') as directory:
+            path = Path(directory) / 'cache.safetensors'
+            path.write_bytes(raw)
+            saved_cache = load_prompt_cache(str(path))
+        preview_cache(saved_cache, 'Saved source KV')
     (session / 'source.json').write_text(json.dumps({'case': case, 'messages': messages, 'source_generation': response, 'export': exported}, indent=2) + '\n')
     LOGGER.info('Source export finished. Start the import command with session: %s', session)
 
 
-def import_session(model_dir, session, training_dir, training, checkpoint):
+def import_session(model_dir, session, training_dir, training, checkpoint, show_tensors=False):
     translator = training_dir / f'translator-{checkpoint:04d}.npz'
     load_translator(translator, training)
     # The recorded source text is used by the shared importer for token-boundary
@@ -82,7 +91,7 @@ def import_session(model_dir, session, training_dir, training, checkpoint):
     recorded = json.loads((session / 'source.json').read_text())
     model, tokenizer, _, signature = checked_stack(model_dir / 'target', training, 'target')
     result = answer_from_bundle(model, tokenizer, signature, session / 'source-cache.ctxb',
-                                recorded['case']['question'], training_report=training, translator=translator)
+                                recorded['case']['question'], training_report=training, translator=translator, show_tensors=show_tensors)
     LOGGER.info('Target response (unmodified):')
     print(result['response'], flush=True)
     report_path = session / f'target-{checkpoint:04d}.json'
@@ -97,6 +106,7 @@ def main():
     p.add_argument('--session', type=Path, help='New export directory, or existing directory to import')
     p.add_argument('--training-dir', type=Path, default=HERE / 'results/translator-training-v1')
     p.add_argument('--checkpoint-prefixes', type=int, default=200)
+    p.add_argument('--show-tensors', action='store_true', help='Print tensor shapes and an 8-value sample from layer 0 before/after translation')
     p.add_argument('--case', default='two-facts-1', help='Named case from the original cases.json; used during export')
     a = p.parse_args()
     if a.action != 'download' and a.session is None:
@@ -113,9 +123,9 @@ def main():
         matches = [c for c in json.loads((HERE / 'cases.json').read_text()) if c['name'] == a.case]
         if len(matches) != 1:
             p.error('Unknown case; see cases.json')
-        export_session(model_dir, session, training, matches[0])
+        export_session(model_dir, session, training, matches[0], a.show_tensors)
     else:
-        import_session(model_dir, session, a.training_dir, training, a.checkpoint_prefixes)
+        import_session(model_dir, session, a.training_dir, training, a.checkpoint_prefixes, a.show_tensors)
 
 
 if __name__ == '__main__':
