@@ -90,9 +90,10 @@ def export_session(model_dir, session, training, case, show_tensors=False, promp
     LOGGER.debug('Session directory: %s', session)
 
 
-def import_session(model_dir, session, training_dir, training, checkpoint, show_tensors=False, prompt=None):
-    translator = training_dir / f'translator-{checkpoint:04d}.npz'
-    load_translator(translator, training)
+def import_session(model_dir, session, training_dir, training, checkpoint, show_tensors=False, prompt=None, no_translation=False):
+    translator = None if no_translation else training_dir / f'translator-{checkpoint:04d}.npz'
+    if translator is not None:
+        load_translator(translator, training)
     # The recorded source text is used by the shared importer for token-boundary
     # checks, but is never forwarded through the target transformer in this path.
     recorded = json.loads((session / 'source.json').read_text())
@@ -105,7 +106,7 @@ def import_session(model_dir, session, training_dir, training, checkpoint, show_
     result['question'] = question
     LOGGER.info('Target response:')
     print(result['response'], flush=True)
-    report_path = session / f'target-{checkpoint:04d}.json'
+    report_path = session / ('target-direct.json' if no_translation else f'target-{checkpoint:04d}.json')
     report_path.write_text(json.dumps(result, indent=2) + '\n')
     LOGGER.debug('Saved target response and forward-call records: %s', report_path)
 
@@ -117,6 +118,7 @@ def main():
     p.add_argument('--session', type=Path, help='New export directory, or existing directory to import')
     p.add_argument('--training-dir', type=Path, default=HERE / 'results/translator-training-v1')
     p.add_argument('--checkpoint-prefixes', type=int, default=200)
+    p.add_argument('--no-translation', action='store_true', help='Import original source KV directly into the target without applying translator weights')
     p.add_argument('--debug', action='store_true', help='Also log file paths, model fingerprints and forward/generation token counts')
     p.add_argument('--show-tensors', action='store_true', help='Print tensor shapes and an 8-value sample from layer 0 before/after translation')
     p.add_argument('--prompt', help='Exact source user message for export, or follow-up question for import')
@@ -126,6 +128,8 @@ def main():
         p.error('--session is required for export and import')
     if a.prompt is not None and not a.prompt.strip():
         p.error('--prompt must not be empty')
+    if a.no_translation and a.action != 'import':
+        p.error('--no-translation is only supported for import')
     configure_logging(a.debug)
     if a.action == 'download':
         download_models(a.model_dir.expanduser().resolve())
@@ -140,7 +144,7 @@ def main():
             p.error('Unknown case; see cases.json')
         export_session(model_dir, session, training, matches[0], a.show_tensors, a.prompt)
     else:
-        import_session(model_dir, session, a.training_dir, training, a.checkpoint_prefixes, a.show_tensors, a.prompt)
+        import_session(model_dir, session, a.training_dir, training, a.checkpoint_prefixes, a.show_tensors, a.prompt, a.no_translation)
 
 
 if __name__ == '__main__':
