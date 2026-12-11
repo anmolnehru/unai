@@ -24,14 +24,14 @@ HERE = Path(__file__).resolve().parents[1]
 LOGGER = logging.getLogger('poc.qwen_general_to_coder.translator.demo')
 
 
-def configure_logging():
+def configure_logging(debug=False):
     logging.basicConfig(level=logging.WARNING, format='[%(levelname)s] %(message)s', stream=sys.stdout)
-    logging.getLogger('poc.qwen_general_to_coder.translator').setLevel(logging.INFO)
+    logging.getLogger('poc.qwen_general_to_coder.translator').setLevel(logging.DEBUG if debug else logging.INFO)
 
 
 def checked_stack(path, training, role):
     LOGGER.info('Loading %s model: %s', role, MODELS[role]['model_id'])
-    LOGGER.info('Checkpoint directory: %s', path)
+    LOGGER.debug('Checkpoint directory: %s', path)
     model, tokenizer, config = load_stack(str(path))
     if role == 'source':
         tokenizer.chat_template = training['normalization']['shared_template']
@@ -40,7 +40,7 @@ def checked_stack(path, training, role):
     for field in ('checkpoint_sha256', 'config', 'tokenizer_sha256', 'chat_template_sha256'):
         if signature[field] != training[role + '_signature'][field]:
             raise ValueError(f'{role} {field} differs from translator training')
-    LOGGER.info('%s model loaded; weight fingerprint: %s', role.capitalize(), signature['checkpoint_sha256'][:16])
+    LOGGER.debug('%s model loaded; weight fingerprint: %s', role.capitalize(), signature['checkpoint_sha256'][:16])
     return model, tokenizer, normalized, signature
 
 
@@ -71,10 +71,12 @@ def export_session(model_dir, session, training, case, show_tensors=False, promp
     messages.append({'role': 'assistant', 'content': response['response']})
     session.mkdir(parents=True, exist_ok=True)
     bundle = session / 'source-cache.ctxb'
-    LOGGER.info('Processing the recorded exchange on the source to build the export cache')
+    LOGGER.info('Building source KV cache from the recorded exchange')
     exported = export_cache(model, tokenizer, config, messages, bundle, model_id=MODELS['source']['model_id'])
-    LOGGER.info('Exported source KV: %d token positions per layer; %d tensor bytes', exported['prefix_tokens'], exported['cache_bytes'])
-    LOGGER.info('Saved %s (ZIP bundle containing Safetensors KV and JSON metadata/history)', bundle)
+    LOGGER.info('Exported source KV: %d cached tokens per layer', exported['prefix_tokens'])
+    LOGGER.debug('Serialized cache size: %d bytes', exported['cache_bytes'])
+    LOGGER.info('Saved source-cache.ctxb (Safetensors KV + JSON metadata/history)')
+    LOGGER.debug('Exported bundle: %s', bundle)
     if show_tensors:
         from mlx_lm.models.cache import load_prompt_cache
         _, _, raw = read_cache_bundle(bundle)
@@ -84,7 +86,8 @@ def export_session(model_dir, session, training, case, show_tensors=False, promp
             saved_cache = load_prompt_cache(str(path))
         preview_cache(saved_cache, 'Saved source KV')
     (session / 'source.json').write_text(json.dumps({'case': case, 'messages': messages, 'source_generation': response, 'export': exported}, indent=2) + '\n')
-    LOGGER.info('Source export finished. Start the import command with session: %s', session)
+    LOGGER.info('Source export complete')
+    LOGGER.debug('Session directory: %s', session)
 
 
 def import_session(model_dir, session, training_dir, training, checkpoint, show_tensors=False, prompt=None):
@@ -104,7 +107,7 @@ def import_session(model_dir, session, training_dir, training, checkpoint, show_
     print(result['response'], flush=True)
     report_path = session / f'target-{checkpoint:04d}.json'
     report_path.write_text(json.dumps(result, indent=2) + '\n')
-    LOGGER.info('Saved target response and forward-call records: %s', report_path)
+    LOGGER.debug('Saved target response and forward-call records: %s', report_path)
 
 
 def main():
@@ -114,6 +117,7 @@ def main():
     p.add_argument('--session', type=Path, help='New export directory, or existing directory to import')
     p.add_argument('--training-dir', type=Path, default=HERE / 'results/translator-training-v1')
     p.add_argument('--checkpoint-prefixes', type=int, default=200)
+    p.add_argument('--debug', action='store_true', help='Also log file paths, model fingerprints and forward/generation token counts')
     p.add_argument('--show-tensors', action='store_true', help='Print tensor shapes and an 8-value sample from layer 0 before/after translation')
     p.add_argument('--prompt', help='Exact source user message for export, or follow-up question for import')
     p.add_argument('--case', default='two-facts-1', help='Named case from the original cases.json; used during export')
@@ -122,7 +126,7 @@ def main():
         p.error('--session is required for export and import')
     if a.prompt is not None and not a.prompt.strip():
         p.error('--prompt must not be empty')
-    configure_logging()
+    configure_logging(a.debug)
     if a.action == 'download':
         download_models(a.model_dir.expanduser().resolve())
         return
