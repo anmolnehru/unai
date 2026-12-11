@@ -53,11 +53,15 @@ def download_models(model_dir):
     LOGGER.info('Pinned source and target checkpoints saved under %s', model_dir)
 
 
-def export_session(model_dir, session, training, case, show_tensors=False):
+def export_session(model_dir, session, training, case, show_tensors=False, prompt=None):
     if session.exists() and any(session.iterdir()):
         raise ValueError('Session directory is not empty; choose a new session to preserve earlier runs')
     model, tokenizer, config, _ = checked_stack(model_dir / 'source', training, 'source')
-    prompt = case['context'] + '\nReply only with READY.'
+    if prompt is None:
+        prompt = case['context'] + '\nReply only with READY.'
+    else:
+        # Custom prompts must not inherit a fixture question or expected answer.
+        case = {'name': 'custom', 'context': prompt}
     messages = [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': prompt}]
     LOGGER.info('Source prompt:\n%s', prompt)
     LOGGER.info('Generating source response')
@@ -83,15 +87,19 @@ def export_session(model_dir, session, training, case, show_tensors=False):
     LOGGER.info('Source export finished. Start the import command with session: %s', session)
 
 
-def import_session(model_dir, session, training_dir, training, checkpoint, show_tensors=False):
+def import_session(model_dir, session, training_dir, training, checkpoint, show_tensors=False, prompt=None):
     translator = training_dir / f'translator-{checkpoint:04d}.npz'
     load_translator(translator, training)
     # The recorded source text is used by the shared importer for token-boundary
     # checks, but is never forwarded through the target transformer in this path.
     recorded = json.loads((session / 'source.json').read_text())
+    question = prompt if prompt is not None else recorded['case'].get('question')
+    if not question:
+        raise ValueError('Provide --prompt with the target follow-up question')
     model, tokenizer, _, signature = checked_stack(model_dir / 'target', training, 'target')
     result = answer_from_bundle(model, tokenizer, signature, session / 'source-cache.ctxb',
-                                recorded['case']['question'], training_report=training, translator=translator, show_tensors=show_tensors)
+                                question, training_report=training, translator=translator, show_tensors=show_tensors)
+    result['question'] = question
     LOGGER.info('Target response (unmodified):')
     print(result['response'], flush=True)
     report_path = session / f'target-{checkpoint:04d}.json'
@@ -102,15 +110,18 @@ def import_session(model_dir, session, training_dir, training, checkpoint, show_
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('action', choices=['download', 'export', 'import'])
-    p.add_argument('--model-dir', type=Path, required=True, help='Contains source/ and target/ checkpoint directories')
+    p.add_argument('--model-dir', type=Path, default=HERE / '.local/models', help='Contains source/ and target/ checkpoints; defaults to the local demo models')
     p.add_argument('--session', type=Path, help='New export directory, or existing directory to import')
     p.add_argument('--training-dir', type=Path, default=HERE / 'results/translator-training-v1')
     p.add_argument('--checkpoint-prefixes', type=int, default=200)
     p.add_argument('--show-tensors', action='store_true', help='Print tensor shapes and an 8-value sample from layer 0 before/after translation')
+    p.add_argument('--prompt', help='Exact source user message for export, or follow-up question for import')
     p.add_argument('--case', default='two-facts-1', help='Named case from the original cases.json; used during export')
     a = p.parse_args()
     if a.action != 'download' and a.session is None:
         p.error('--session is required for export and import')
+    if a.prompt is not None and not a.prompt.strip():
+        p.error('--prompt must not be empty')
     configure_logging()
     if a.action == 'download':
         download_models(a.model_dir.expanduser().resolve())
@@ -123,9 +134,9 @@ def main():
         matches = [c for c in json.loads((HERE / 'cases.json').read_text()) if c['name'] == a.case]
         if len(matches) != 1:
             p.error('Unknown case; see cases.json')
-        export_session(model_dir, session, training, matches[0], a.show_tensors)
+        export_session(model_dir, session, training, matches[0], a.show_tensors, a.prompt)
     else:
-        import_session(model_dir, session, a.training_dir, training, a.checkpoint_prefixes, a.show_tensors)
+        import_session(model_dir, session, a.training_dir, training, a.checkpoint_prefixes, a.show_tensors, a.prompt)
 
 
 if __name__ == '__main__':

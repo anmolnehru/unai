@@ -43,6 +43,32 @@ class DemoTests(unittest.TestCase):
                 self.assertEqual(json.loads((session / 'target-0200.json').read_text()), actual)
                 output.assert_called_once_with('EXAMPLE123', flush=True)
 
+    def test_explicit_source_prompt_is_not_modified_or_assigned_fixture_answers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            session = Path(directory) / 'session'
+            prompt = 'Remember CUSTOM-987.\nReply READY.'
+            fixture = {'context': 'old', 'question': 'old question', 'expected': ['old answer']}
+            with patch.object(demo, 'checked_stack', return_value=('model', 'tokenizer', {}, {})), \
+                 patch.object(demo, 'generate_condition', return_value={'response': 'READY'}) as generate, \
+                 patch.object(demo, 'export_cache', return_value={'prefix_tokens': 20, 'cache_bytes': 32}), \
+                 patch('builtins.print'):
+                demo.export_session(Path('/models'), session, {}, fixture, prompt=prompt)
+                self.assertEqual(generate.call_args.args[2][1]['content'], prompt)
+                saved = json.loads((session / 'source.json').read_text())
+                self.assertEqual(saved['case'], {'name': 'custom', 'context': prompt})
+
+    def test_explicit_followup_overrides_recorded_fixture_question(self):
+        with tempfile.TemporaryDirectory() as directory:
+            session = Path(directory)
+            (session / 'source.json').write_text(json.dumps({'case': {'question': 'old question'}}))
+            with patch.object(demo, 'load_translator'), \
+                 patch.object(demo, 'checked_stack', return_value=('model', 'tokenizer', {}, {})), \
+                 patch.object(demo, 'answer_from_bundle', return_value={'response': 'actual'}) as answer, \
+                 patch('builtins.print'):
+                demo.import_session(Path('/models'), session, Path('/training'), {}, 200, prompt='New follow-up?')
+                self.assertEqual(answer.call_args.args[4], 'New follow-up?')
+                self.assertEqual(json.loads((session / 'target-0200.json').read_text())['question'], 'New follow-up?')
+
     def test_model_identity_failure_stops_before_demo_generation(self):
         training = {'normalization': {'shared_template': 'shared'}, 'source_signature': {'checkpoint_sha256': 'expected'}}
         tokenizer = type('Tokenizer', (), {})()
