@@ -102,6 +102,8 @@ def answer_from_bundle(model, tokenizer, target_signature, bundle, question, *,
         mx.eval([layer.state for layer in cache])
         if not all(bool(mx.all(mx.isfinite(t)).item()) for layer in cache for t in layer.keys_and_values()):
             raise ValueError('Translation produced non-finite cache tensors')
+    else:
+        LOGGER.info('Using source KV cache directly: no translation applied')
     after = cache_layout(cache, target_signature, len(prefix))
     if before != after:
         raise ValueError('Translation altered cache layout or offsets')

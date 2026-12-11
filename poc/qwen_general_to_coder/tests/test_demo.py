@@ -69,6 +69,21 @@ class DemoTests(unittest.TestCase):
                 self.assertEqual(answer.call_args.args[4], 'New follow-up?')
                 self.assertEqual(json.loads((session / 'target-0200.json').read_text())['question'], 'New follow-up?')
 
+    def test_direct_import_skips_translator_and_saves_a_separate_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            session = Path(directory)
+            (session / 'source.json').write_text(json.dumps({'case': {'question': 'What token?'}}))
+            (session / 'target-0200.json').write_text('previous translated report')
+            with patch.object(demo, 'load_translator') as load, \
+                 patch.object(demo, 'checked_stack', return_value=('model', 'tokenizer', {}, {})), \
+                 patch.object(demo, 'answer_from_bundle', return_value={'response': 'actual direct answer'}) as answer, \
+                 patch('builtins.print'):
+                demo.import_session(Path('/models'), session, Path('/missing-translator'), {}, 200, no_translation=True)
+                load.assert_not_called()
+                self.assertIsNone(answer.call_args.kwargs['translator'])
+                self.assertEqual(json.loads((session / 'target-direct.json').read_text())['response'], 'actual direct answer')
+                self.assertEqual((session / 'target-0200.json').read_text(), 'previous translated report')
+
     def test_model_identity_failure_stops_before_demo_generation(self):
         training = {'normalization': {'shared_template': 'shared'}, 'source_signature': {'checkpoint_sha256': 'expected'}}
         tokenizer = type('Tokenizer', (), {})()
