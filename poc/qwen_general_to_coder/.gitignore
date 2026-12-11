@@ -6,3 +6,5 @@ results/translator-training*/*.jsonl
 results/translator-evaluation*/*/trial.json
 # Full evidence is committed as a lossless .json.gz archive.
 results/translator-evaluation*/report.json
+# Persistent local model downloads and recordings for the INFO-log demo.
+.local/
