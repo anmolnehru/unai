@@ -91,7 +91,7 @@ def answer_from_bundle(model, tokenizer, target_signature, bundle, question, *,
         raise ValueError('Restored source cache differs from recorded layout')
     LOGGER.info('Loaded source KV cache: %d layers; %d cached tokens per layer', len(cache), len(prefix))
     if show_tensors:
-        preview_cache(cache, 'Imported source KV')
+        preview_cache(cache, 'Loaded source KV')
     checkpoint = None
     if translator is not None:
         weights, bias, checkpoint = load_translator(translator, training_report)
@@ -114,6 +114,7 @@ def answer_from_bundle(model, tokenizer, target_signature, bundle, question, *,
     LOGGER.info('Follow-up question: %s', question)
     LOGGER.debug('Calling target with %d new tokens (question + formatting) and the imported cache', len(suffix))
     measured = MeasuredModel(model)
+    LOGGER.info('Importing %s KV cache into target model', 'translated' if translator is not None else 'untranslated source')
     logits = _prefill(measured, suffix, cache)
     generated = []
     for _ in range(max_tokens):
