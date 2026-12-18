@@ -3,8 +3,8 @@
 
 INFO lines describe actual operations. Responses are generated live and never
 filtered, repaired or replaced by stored results. Neither phase runs full-text
-or same-model comparison conditions. Export recomputes the source KV cache
-from the newly generated exchange using the existing exporter.
+or same-model comparison conditions. Export retains the source generation's
+live KV cache, completes its turn boundary and serializes it without replay.
 """
 import argparse
 import json
@@ -15,8 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from poc.qwen_cross_model.cache import export_cache, load_stack, model_signature, read_cache_bundle
-from poc.qwen_cross_model.run import SYSTEM, generate_condition, normalized_config
+from poc.qwen_cross_model.cache import generate_and_export_cache, load_stack, model_signature, read_cache_bundle
+from poc.qwen_cross_model.run import SYSTEM, normalized_config
 from poc.qwen_general_to_coder.baseline import MODELS
 from poc.qwen_general_to_coder.translator.runtime import answer_from_bundle, load_translator, preview_cache
 
@@ -64,15 +64,17 @@ def export_session(model_dir, session, training, case, show_tensors=False, promp
         case = {'name': 'custom', 'context': prompt}
     messages = [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': prompt}]
     LOGGER.info('Source prompt:\n%s', prompt)
-    LOGGER.info('Generating source response')
-    response = generate_condition(model, tokenizer, messages, max_tokens=24)
-    LOGGER.info('Source response:')
-    print(response['response'], flush=True)
-    messages.append({'role': 'assistant', 'content': response['response']})
     session.mkdir(parents=True, exist_ok=True)
     bundle = session / 'source-cache.ctxb'
-    LOGGER.info('Building source KV cache from the recorded exchange')
-    exported = export_cache(model, tokenizer, config, messages, bundle, model_id=MODELS['source']['model_id'])
+    LOGGER.info('Generating source response and retaining its live KV cache')
+    # Generate and serialize the same cache object; no second source prefill.
+    response, exported = generate_and_export_cache(
+        model, tokenizer, config, messages, bundle,
+        model_id=MODELS['source']['model_id'], max_tokens=24)
+    LOGGER.info('Source response:')
+    print(response['response'], flush=True)
+    messages = messages + [{'role': 'assistant', 'content': response['response']}]
+    LOGGER.info('Saved live generation KV cache (no source conversation replay)')
     LOGGER.info('Exported source KV: %d cached tokens per layer', exported['prefix_tokens'])
     LOGGER.debug('Serialized cache size: %d bytes', exported['cache_bytes'])
     LOGGER.info('Saved source-cache.ctxb (Safetensors KV + JSON metadata/history)')
@@ -102,9 +104,11 @@ def import_session(model_dir, session, training_dir, training, checkpoint, show_
         raise ValueError('Provide --prompt with the target follow-up question')
     model, tokenizer, _, signature = checked_stack(model_dir / 'target', training, 'target')
     result = answer_from_bundle(model, tokenizer, signature, session / 'source-cache.ctxb',
-                                question, training_report=training, translator=translator, show_tensors=show_tensors)
+                                question, training_report=training, translator=translator,
+                                max_tokens=None, show_tensors=show_tensors)
     result['question'] = question
     LOGGER.info('Target response:')
+    # Print and persist the same decoded model answer; never repair its contents.
     print(result['response'], flush=True)
     report_path = session / ('target-direct.json' if no_translation else f'target-{checkpoint:04d}.json')
     report_path.write_text(json.dumps(result, indent=2) + '\n')

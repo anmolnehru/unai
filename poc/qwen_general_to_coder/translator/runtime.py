@@ -17,6 +17,16 @@ from poc.qwen_cross_model.cache import (
 LOGGER = logging.getLogger(__name__)
 
 
+def generation_budget(signature, input_tokens, max_tokens):
+    """None uses the context space left after the cached prefix and question."""
+    if max_tokens is None:
+        context_limit = signature['config']['max_position_embeddings']
+        max_tokens = context_limit - input_tokens
+    if max_tokens < 1:
+        raise ValueError('No output token budget remains; shorten the context or question')
+    return max_tokens
+
+
 def preview_cache(cache, label):
     """Log a small real sample, not full tensors or a model-use claim."""
     keys, values = cache[0].keys_and_values()
@@ -81,10 +91,13 @@ def answer_from_bundle(model, tokenizer, target_signature, bundle, question, *,
     full = _tokens(tokenizer, descriptor['messages'] + [{'role': 'user', 'content': question}], True)
     if full[:len(prefix)] != prefix or len(full) <= len(prefix):
         raise ValueError('Question does not preserve cached prefix boundary')
+    # History is tokenized for boundaries; only this suffix reaches the model.
     suffix = full[len(prefix):]
+    max_tokens = generation_budget(target_signature, len(full), max_tokens)
     with tempfile.TemporaryDirectory(prefix='unai-translated-kv-') as directory:
         path = Path(directory) / 'cache.safetensors'
         path.write_bytes(raw)
+        # Restore K/V arrays and their positions from bytes, without model prefill.
         cache = load_prompt_cache(str(path))
     before = cache_layout(cache, target_signature, len(prefix))
     if before != descriptor['layers']:
@@ -115,16 +128,22 @@ def answer_from_bundle(model, tokenizer, target_signature, bundle, question, *,
     LOGGER.debug('Calling target with %d new tokens (question + formatting) and the imported cache', len(suffix))
     measured = MeasuredModel(model)
     LOGGER.info('Importing %s KV cache into target model', 'translated' if translator is not None else 'untranslated source')
+    # Supply imported K/V via MLX's cache argument and process only the new tokens.
     logits = _prefill(measured, suffix, cache)
     generated = []
+    finish_reason = 'length'
     for _ in range(max_tokens):
+        # Greedy decoding picks the highest-logit next token; no answer substitution.
         token = int(mx.argmax(logits, axis=-1).item())
         if token in tokenizer.eos_token_ids:
+            finish_reason = 'eos'
             break
         generated.append(token)
         if len(generated) < max_tokens:
             logits = _forward(measured, [token], cache)
     LOGGER.debug('Target generation complete: %d answer tokens', len(generated))
+    if finish_reason == 'length':
+        LOGGER.warning('Target reached its output limit of %d tokens', max_tokens)
     first = measured.calls[0]
     if first['input_tokens'] != len(suffix) or first['cache_offsets_before'] != [len(prefix)] * len(cache):
         raise ValueError('Target did not start with the restored prefix and suffix-only input')
@@ -139,4 +158,5 @@ def answer_from_bundle(model, tokenizer, target_signature, bundle, question, *,
             'prefix_replayed_in_target': False, 'restored_layers': after,
             'target_forward_calls': measured.calls,
             'generated_token_ids': generated, 'response': tokenizer.decode(generated),
+            'max_output_tokens': max_tokens, 'finish_reason': finish_reason,
             'exact_continuation': False}

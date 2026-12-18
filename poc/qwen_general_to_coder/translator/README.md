@@ -166,6 +166,43 @@ same-target-cache controls. See [`EVALUATION.md`](EVALUATION.md) for every
 condition, protocol, reproduction commands, examples, and limitations. These
 results do not alter the training artifacts or original failure baseline.
 
+## Live source-cache capture in the terminal demo
+
+`demo.py export` now uses `generate_and_export_cache()` in
+`poc/qwen_cross_model/cache.py`. It creates one source cache, fills it while
+processing the source prompt and generating the actual reply, completes only
+any pending final reply/turn-closing tokens, then serializes that same cache.
+It does not re-prefill the recorded conversation to export it. If the completed
+chat template would change already processed tokens, export stops rather than
+silently replaying the prefix. Bundle/report metadata identifies this path as
+`cache_origin: live_generation` and records the boundary-completion tokens.
+
+From the repository root, use a new session directory for each source run:
+
+```sh
+SESSION="poc/qwen_general_to_coder/.local/live-cache-$(date +%Y%m%d-%H%M%S)"
+.venv/bin/python poc/qwen_general_to_coder/translator/demo.py export \
+  --session "$SESSION" --case two-facts-1 --show-tensors
+.venv/bin/python poc/qwen_general_to_coder/translator/demo.py import \
+  --session "$SESSION" --checkpoint-prefixes 200 --show-tensors
+```
+
+The target is a separate process. It receives the restored/translated cache
+through MLX's cache argument and only the follow-up tokens in forward calls.
+Responses are printed unchanged. `--prompt` remains available for custom source
+messages and follow-up questions. Existing local model/checkpoint defaults are
+unchanged.
+
+Target demo answers can use the remaining model context window (32,768 tokens
+minus the cached prefix and new question), stopping earlier at the model's
+end-of-sequence token. This replaces the demo's former 64-token answer cap;
+evaluation runners retain their original limits. Saved target reports include
+the output budget and finish reason, and the demo warns if the limit is reached.
+
+The legacy `export_cache()` remains for recomputing caches from archived
+transcripts and reproducing historical experiments. The saved ten-case results
+used that older recomputation path and have not been replaced by new scores.
+
 ## What is included in Git
 
 Code, pinned dependencies, READMEs, CPU tests, the complete aggregate evaluation

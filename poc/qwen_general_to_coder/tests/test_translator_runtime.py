@@ -1,7 +1,7 @@
 """CPU checks for cache-axis alignment, mapping orientation and state preservation."""
 import unittest
 import numpy as np
-from poc.qwen_general_to_coder.translator.runtime import transform_cache
+from poc.qwen_general_to_coder.translator.runtime import generation_budget, transform_cache
 
 
 class Cache:
@@ -21,6 +21,14 @@ class Cache:
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_demo_budget_reserves_cached_prefix_and_followup_positions(self):
+        signature = {'config': {'max_position_embeddings': 32768}}
+        self.assertEqual(generation_budget(signature, 74 + 14, None), 32680)
+        self.assertEqual(generation_budget(signature, 74 + 14, 64), 64)
+        for used in (32768, 32769):
+            with self.assertRaises(ValueError):
+                generation_budget(signature, used, None)
+
     def test_independent_layer_kind_head_maps_and_offsets(self):
         rng = np.random.default_rng(42)
         original = [tuple(rng.normal(size=(1, 2, 7, 4)).astype(np.float32) for _ in range(2)) for _ in range(3)]

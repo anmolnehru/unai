@@ -16,13 +16,13 @@ class DemoTests(unittest.TestCase):
             exported = {'prefix_tokens': 71, 'cache_bytes': 128}
             case = {'name': 'custom', 'context': 'Token is EXAMPLE-123.', 'question': 'What token?', 'expected': ['EXAMPLE-123']}
             with patch.object(demo, 'checked_stack', return_value=('model', 'tokenizer', {}, {})), \
-                 patch.object(demo, 'generate_condition', return_value=result), \
-                 patch.object(demo, 'export_cache', return_value=exported) as export, \
+                 patch.object(demo, 'generate_and_export_cache', return_value=(result, exported)) as export, \
                  patch('builtins.print'):
                 demo.export_session(Path('/models'), session, {}, case)
                 saved = json.loads((session / 'source.json').read_text())
                 self.assertEqual(saved['messages'][-1]['content'], raw)
-                self.assertEqual(export.call_args.args[3][-1]['content'], raw)
+                self.assertEqual(export.call_args.args[3][-1]['role'], 'user')
+                self.assertEqual(export.call_args.kwargs['max_tokens'], 24)
                 self.assertEqual(saved['source_generation'], result)
                 with self.assertRaises(ValueError):
                     demo.export_session(Path('/models'), session, {}, case)
@@ -39,6 +39,7 @@ class DemoTests(unittest.TestCase):
                  patch('builtins.print') as output:
                 demo.import_session(Path('/models'), session, Path('/training'), {}, 200)
                 self.assertEqual(answer.call_args.args[4], 'What token?')
+                self.assertIsNone(answer.call_args.kwargs['max_tokens'])
                 self.assertEqual(answer.call_args.kwargs['translator'], Path('/training/translator-0200.npz'))
                 self.assertEqual(json.loads((session / 'target-0200.json').read_text()), actual)
                 output.assert_called_once_with('EXAMPLE123', flush=True)
@@ -49,11 +50,10 @@ class DemoTests(unittest.TestCase):
             prompt = 'Remember CUSTOM-987.\nReply READY.'
             fixture = {'context': 'old', 'question': 'old question', 'expected': ['old answer']}
             with patch.object(demo, 'checked_stack', return_value=('model', 'tokenizer', {}, {})), \
-                 patch.object(demo, 'generate_condition', return_value={'response': 'READY'}) as generate, \
-                 patch.object(demo, 'export_cache', return_value={'prefix_tokens': 20, 'cache_bytes': 32}), \
+                 patch.object(demo, 'generate_and_export_cache', return_value=({'response': 'READY'}, {'prefix_tokens': 20, 'cache_bytes': 32})) as generate, \
                  patch('builtins.print'):
                 demo.export_session(Path('/models'), session, {}, fixture, prompt=prompt)
-                self.assertEqual(generate.call_args.args[2][1]['content'], prompt)
+                self.assertEqual(generate.call_args.args[3][1]['content'], prompt)
                 saved = json.loads((session / 'source.json').read_text())
                 self.assertEqual(saved['case'], {'name': 'custom', 'context': prompt})
 
