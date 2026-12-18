@@ -11,7 +11,7 @@ This repository contains two related lines of work:
 | Area | What it transfers | Implementation |
 | --- | --- | --- |
 | **Session context bundles and adapters** | Conversation records, tool calls/results, workspace context, and runtime metadata | Codex → Claude Code adapters and Ollama text-chat transfer on `main` |
-| **Cross-model KV-cache experiments** | Per-layer attention keys and values, with learned mappings between different model checkpoints | General Qwen → Qwen-Coder translator, training code, evaluation runners, and recorded results on the [experiment branch](https://github.com/anmolnehru/unai/tree/feature/qwen-cross-model-kv-transfer/poc/qwen_general_to_coder/translator) |
+| **Cross-model KV-cache experiments** | Per-layer attention keys and values, with learned mappings between different model checkpoints | General Qwen → Qwen-Coder translator, training code, evaluation runners, and recorded results in the [translator directory](poc/qwen_general_to_coder/translator) |
 
 Session transcript transfer and KV tensor transfer are separate mechanisms. The
 Ollama text-chat adapter described below transfers conversation history; the
@@ -28,15 +28,14 @@ Architecture by itself does not guarantee an exact continuation. A replay needs 
 ## Cross-model KV-cache translation prototype
 
 The KV-cache prototype and evaluation runners are part of **this repository**.
-The General Qwen → Qwen-Coder implementation currently lives on
-[`feature/qwen-cross-model-kv-transfer`](https://github.com/anmolnehru/unai/tree/feature/qwen-cross-model-kv-transfer),
-not on `main`. Use these direct links to inspect the work:
+The General Qwen → Qwen-Coder implementation is available on `main`.
+Use these direct links to inspect the work:
 
-- [Prototype overview, training method, and reproduction instructions](https://github.com/anmolnehru/unai/tree/feature/qwen-cross-model-kv-transfer/poc/qwen_general_to_coder/translator)
-- [Live source/export and target/import runner (`demo.py`)](https://github.com/anmolnehru/unai/blob/feature/qwen-cross-model-kv-transfer/poc/qwen_general_to_coder/translator/demo.py)
-- [KV translation and target inference (`runtime.py`)](https://github.com/anmolnehru/unai/blob/feature/qwen-cross-model-kv-transfer/poc/qwen_general_to_coder/translator/runtime.py)
-- [Translator fitting (`train.py`)](https://github.com/anmolnehru/unai/blob/feature/qwen-cross-model-kv-transfer/poc/qwen_general_to_coder/translator/train.py) and [evaluation runner (`evaluate.py`)](https://github.com/anmolnehru/unai/blob/feature/qwen-cross-model-kv-transfer/poc/qwen_general_to_coder/translator/evaluate.py)
-- [Results table: expected values, generated responses, and differences](https://github.com/anmolnehru/unai/blob/feature/qwen-cross-model-kv-transfer/poc/qwen_general_to_coder/translator/poc_200/README.md#all-ten-cases-in-one-table)
+- [Prototype overview, training method, and reproduction instructions](poc/qwen_general_to_coder/translator)
+- [Live source/export and target/import runner (`demo.py`)](poc/qwen_general_to_coder/translator/demo.py)
+- [KV translation and target inference (`runtime.py`)](poc/qwen_general_to_coder/translator/runtime.py)
+- [Translator fitting (`train.py`)](poc/qwen_general_to_coder/translator/train.py) and [evaluation runner (`evaluate.py`)](poc/qwen_general_to_coder/translator/evaluate.py)
+- [Results table: expected values, generated responses, and differences](poc/qwen_general_to_coder/translator/poc_200/README.md#all-ten-cases-in-one-table)
 
 The source is `Qwen2.5-0.5B-Instruct`; the target is
 `Qwen2.5-Coder-0.5B-Instruct`, using the pinned 4-bit checkpoints documented in
