@@ -132,6 +132,7 @@ class MeasuredModel:
         self.calls: list[dict] = []
 
     def __call__(self, tokens, cache=None):
+        # Record call metadata, not a claim about attention or answer correctness.
         self.calls.append({"input_tokens": int(tokens.shape[-1]),
                            "cache_offsets_before": [int(c.offset) for c in cache] if cache else []})
         return self.model(tokens, cache=cache)
@@ -139,6 +140,7 @@ class MeasuredModel:
 
 def _forward(model, tokens: list[int], cache: list):
     mx, *_ = _mlx()
+    # MLX reads the supplied cache and appends this call's per-layer K/V vectors.
     logits = model(mx.array([tokens]), cache=cache)
     mx.eval(logits)
     return logits[:, -1, :].astype(mx.float32)
@@ -164,17 +166,27 @@ def export_cache(model, tokenizer, config: dict, messages: list[dict[str, str]],
     measured = MeasuredModel(model)
     # Bound activation memory while producing the exact same prefix cache.
     _prefill(measured, prefix, cache)
+    return _save_cache_bundle(tokenizer, messages, destination, model_id, signature,
+                              prefix, cache, measured.calls, "recomputed_from_messages")
+
+
+def _save_cache_bundle(tokenizer, messages, destination, model_id, signature,
+                       prefix, cache, calls, origin):
+    """Serialize an already populated cache; this function never calls a model."""
+    mx, _, _, save_cache, _ = _mlx()
+    # Force lazy cache computations to finish before reading the tensor bytes.
     mx.eval([layer.state for layer in cache])
     layout = cache_layout(cache, signature, len(prefix))
     with tempfile.TemporaryDirectory(prefix="unai-export-") as directory:
         path = Path(directory) / "cache.safetensors"
+        # Serialize the supplied cache object, rather than allocating/re-prefilling it.
         save_cache(str(path), cache)
         raw_cache = path.read_bytes()
     descriptor = {"schema": SCHEMA, "model_id": model_id, "signature": signature,
                   "cache_file": CACHE_FILE, "cache_sha256": hashlib.sha256(raw_cache).hexdigest(),
                   "prefix_token_ids": prefix, "messages": messages, "layers": layout,
                   "fidelity": "experimental_cross_model", "exact_continuation": False,
-                  "source_forward_calls": measured.calls}
+                  "source_forward_calls": calls, "cache_origin": origin}
     events = [{"ordinal": index, "kind": "message", "role": item["role"],
                "parts": [{"type": "text", "text": item["content"]}]}
               for index, item in enumerate(messages, 1)]
@@ -187,7 +199,69 @@ def export_cache(model, tokenizer, config: dict, messages: list[dict[str, str]],
     )
     return {"bundle": str(destination.resolve()), "model": model_id, "prefix_tokens": len(prefix),
             "cache_bytes": len(raw_cache), "checkpoint_sha256": signature["checkpoint_sha256"],
-            "fidelity": "bridge", "exact_continuation": False}
+            "cache_origin": origin, "fidelity": "bridge", "exact_continuation": False}
+
+
+def generate_and_export_cache(model, tokenizer, config: dict, messages: list[dict[str, str]],
+                              destination: Path, *, model_id: str = "loaded-model",
+                              max_tokens: int = 24):
+    """Generate a source reply and export that same live cache without prefix replay.
+
+    Complete only the unprocessed tail (last reply token, if needed, and chat
+    turn-closing tokens). Refuse templates/tokenizations that would require
+    changing already processed tokens; never fall back to recomputing history.
+    """
+    messages = validate_messages(messages)
+    if messages[-1]["role"] != "user":
+        raise ValueError("Live source generation must end with a user message")
+    if max_tokens < 1:
+        raise ValueError("max_tokens must be positive")
+    mx, _, make_cache, _, _ = _mlx()
+    signature = model_signature(model, tokenizer, config)
+    prompt = _tokens(tokenizer, messages, True)
+    if not prompt:
+        raise ValueError("The rendered prompt is empty")
+    # This one cache is retained through prompt processing, generation and export.
+    cache = make_cache(model)
+    measured = MeasuredModel(model)
+    logits = _prefill(measured, prompt, cache)
+    processed = list(prompt)
+    generated = []
+    eos = set(getattr(tokenizer, "eos_token_ids", []) or [])
+    if getattr(tokenizer, "eos_token_id", None) is not None:
+        eos.add(tokenizer.eos_token_id)
+    finish_reason = "length"
+    for _ in range(max_tokens):
+        token = int(mx.argmax(logits, axis=-1).item())
+        if token in eos:
+            finish_reason = "eos"
+            break
+        generated.append(token)
+        if len(generated) < max_tokens:
+            # Advance the existing cache with each generated reply token.
+            logits = _forward(measured, [token], cache)
+            processed.append(token)
+    response = tokenizer.decode(generated)
+    completed = messages + [{"role": "assistant", "content": response}]
+    prefix = _tokens(tokenizer, completed, False)
+    # Stored token IDs must describe the live cache exactly at the turn boundary.
+    if prefix[:len(processed)] != processed:
+        raise ValueError("Cannot export live cache: completed chat changes already processed tokens")
+    # A length-limited generation may not have forwarded its final reply token;
+    # EOS stopping also leaves the template's end-of-turn/newline tokens pending.
+    tail = prefix[len(processed):]
+    context_limit = config.get("max_position_embeddings")
+    if context_limit is not None and len(prefix) > context_limit:
+        raise ValueError("Completed source turn exceeds the model context limit")
+    if tail:
+        _prefill(measured, tail, cache)
+    generation = {"response": response, "generated_token_ids": generated,
+                  "prompt_tokens": len(prompt), "forward_calls": measured.calls,
+                  "finish_reason": finish_reason, "cache_completion_token_ids": tail,
+                  "source_prefix_replayed": False}
+    exported = _save_cache_bundle(tokenizer, completed, destination, model_id, signature,
+                                  prefix, cache, measured.calls, "live_generation")
+    return generation, exported
 
 
 def read_cache_bundle(path: Path):

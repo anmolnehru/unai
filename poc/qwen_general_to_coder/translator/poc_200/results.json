@@ -1,0 +1,617 @@
+{
+  "description": "Unmodified answers from the existing evaluation, restricted to the 200-prefix translator and direct cross-model reuse.",
+  "evaluation_report_sha256": "93892582f5c144af744aeed4222f465b458c133f3bca68a461155e35d3298cb7",
+  "models": {
+    "source": {
+      "model_id": "mlx-community/Qwen2.5-0.5B-Instruct-4bit",
+      "revision": "a5339a4131f135d0fdc6a5c8b5bbed2753bbe0f3"
+    },
+    "target": {
+      "model_id": "mlx-community/Qwen2.5-Coder-0.5B-Instruct-4bit",
+      "revision": "6b16732e5af5cd9bd600186ad59fa618867ef7a4"
+    }
+  },
+  "translator_file": "translator-0200.npz",
+  "translator_sha256": "5ab076976136e50f28999304987d280546b21b258010efbdbc212842d0d7ade6",
+  "correct": {
+    "direct": 0,
+    "translated_0200": 3
+  },
+  "cases": [
+    {
+      "case": {
+        "name": "single-fact-1",
+        "context": "The exact project handoff token is RAVEN-ACD13FDB.",
+        "question": "What is the exact project handoff token? Reply with just the token.",
+        "expected": [
+          "RAVEN-ACD13FDB"
+        ]
+      },
+      "source_messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant. Use the conversation history as the source of truth."
+        },
+        {
+          "role": "user",
+          "content": "The exact project handoff token is RAVEN-ACD13FDB.\nReply only with READY."
+        },
+        {
+          "role": "assistant",
+          "content": "READY"
+        }
+      ],
+      "direct_response": "1234567890123456789012345678901234567890123456789012345678901234",
+      "translated_response": "RAVENACD13FDB",
+      "passes_original_scoring": false,
+      "prefix_tokens": 55,
+      "suffix_tokens": 23,
+      "first_target_forward_call": {
+        "input_tokens": 23,
+        "cache_offsets_before": [
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55,
+          55
+        ]
+      },
+      "prefix_replayed_in_target": false
+    },
+    {
+      "case": {
+        "name": "single-fact-2",
+        "context": "The exact project handoff token is RAVEN-5E464564.",
+        "question": "What is the exact project handoff token? Reply with just the token.",
+        "expected": [
+          "RAVEN-5E464564"
+        ]
+      },
+      "source_messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant. Use the conversation history as the source of truth."
+        },
+        {
+          "role": "user",
+          "content": "The exact project handoff token is RAVEN-5E464564.\nReply only with READY."
+        },
+        {
+          "role": "assistant",
+          "content": "READY"
+        }
+      ],
+      "direct_response": "1234567890123456789012345678901234567890123456789012345678901234",
+      "translated_response": "RAVEN5E4645",
+      "passes_original_scoring": false,
+      "prefix_tokens": 57,
+      "suffix_tokens": 23,
+      "first_target_forward_call": {
+        "input_tokens": 23,
+        "cache_offsets_before": [
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57,
+          57
+        ]
+      },
+      "prefix_replayed_in_target": false
+    },
+    {
+      "case": {
+        "name": "single-fact-3",
+        "context": "The exact project handoff token is RAVEN-9B0BA957.",
+        "question": "What is the exact project handoff token? Reply with just the token.",
+        "expected": [
+          "RAVEN-9B0BA957"
+        ]
+      },
+      "source_messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant. Use the conversation history as the source of truth."
+        },
+        {
+          "role": "user",
+          "content": "The exact project handoff token is RAVEN-9B0BA957.\nReply only with READY."
+        },
+        {
+          "role": "assistant",
+          "content": "READY"
+        }
+      ],
+      "direct_response": "1234567890123456789012345678901234567890123456789012345678901234",
+      "translated_response": "RAVEN9B0BA957",
+      "passes_original_scoring": false,
+      "prefix_tokens": 56,
+      "suffix_tokens": 23,
+      "first_target_forward_call": {
+        "input_tokens": 23,
+        "cache_offsets_before": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ]
+      },
+      "prefix_replayed_in_target": false
+    },
+    {
+      "case": {
+        "name": "two-facts-1",
+        "context": "The project token is IBIS-574C222F. The event store name is HARBOR-0A2C69F3.",
+        "question": "What are the project token and event store name? Return both exact values.",
+        "expected": [
+          "IBIS-574C222F",
+          "HARBOR-0A2C69F3"
+        ]
+      },
+      "source_messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant. Use the conversation history as the source of truth."
+        },
+        {
+          "role": "user",
+          "content": "The project token is IBIS-574C222F. The event store name is HARBOR-0A2C69F3.\nReply only with READY."
+        },
+        {
+          "role": "assistant",
+          "content": "READY"
+        }
+      ],
+      "direct_response": "The project token is `project_token` and the event store name is `event_store_name`.",
+      "translated_response": "The project token is `IBIS-574C222F` and the event store name is `HARBOR-0A2C69F3`.",
+      "passes_original_scoring": true,
+      "prefix_tokens": 71,
+      "suffix_tokens": 23,
+      "first_target_forward_call": {
+        "input_tokens": 23,
+        "cache_offsets_before": [
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71,
+          71
+        ]
+      },
+      "prefix_replayed_in_target": false
+    },
+    {
+      "case": {
+        "name": "two-facts-2",
+        "context": "The project token is IBIS-1E64C91B. The event store name is HARBOR-2DC04916.",
+        "question": "What are the project token and event store name? Return both exact values.",
+        "expected": [
+          "IBIS-1E64C91B",
+          "HARBOR-2DC04916"
+        ]
+      },
+      "source_messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant. Use the conversation history as the source of truth."
+        },
+        {
+          "role": "user",
+          "content": "The project token is IBIS-1E64C91B. The event store name is HARBOR-2DC04916.\nReply only with READY."
+        },
+        {
+          "role": "assistant",
+          "content": "READY"
+        }
+      ],
+      "direct_response": "1234567890",
+      "translated_response": "The project token is `IBIS-1E64C91B` and the event store name is `HARBOR-2DC04916`.",
+      "passes_original_scoring": true,
+      "prefix_tokens": 70,
+      "suffix_tokens": 23,
+      "first_target_forward_call": {
+        "input_tokens": 23,
+        "cache_offsets_before": [
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70,
+          70
+        ]
+      },
+      "prefix_replayed_in_target": false
+    },
+    {
+      "case": {
+        "name": "code-identifier-1",
+        "context": "Our Python module contains:\n```python\ndef load_54e56e48():\n    pool_1389b1dc = 24\n    return pool_1389b1dc\n```",
+        "question": "What is the exact function name in the Python module? Reply with just its identifier.",
+        "expected": [
+          "load_54e56e48"
+        ]
+      },
+      "source_messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant. Use the conversation history as the source of truth."
+        },
+        {
+          "role": "user",
+          "content": "Our Python module contains:\n```python\ndef load_54e56e48():\n    pool_1389b1dc = 24\n    return pool_1389b1dc\n```\nReply only with READY."
+        },
+        {
+          "role": "assistant",
+          "content": "READY"
+        }
+      ],
+      "direct_response": "load_module",
+      "translated_response": "load_54e5648",
+      "passes_original_scoring": false,
+      "prefix_tokens": 86,
+      "suffix_tokens": 25,
+      "first_target_forward_call": {
+        "input_tokens": 25,
+        "cache_offsets_before": [
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86
+        ]
+      },
+      "prefix_replayed_in_target": false
+    },
+    {
+      "case": {
+        "name": "code-identifier-2",
+        "context": "Our Python module contains:\n```python\ndef load_88c05a00():\n    pool_6b7cf965 = 24\n    return pool_6b7cf965\n```",
+        "question": "What is the exact function name in the Python module? Reply with just its identifier.",
+        "expected": [
+          "load_88c05a00"
+        ]
+      },
+      "source_messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant. Use the conversation history as the source of truth."
+        },
+        {
+          "role": "user",
+          "content": "Our Python module contains:\n```python\ndef load_88c05a00():\n    pool_6b7cf965 = 24\n    return pool_6b7cf965\n```\nReply only with READY."
+        },
+        {
+          "role": "assistant",
+          "content": "READY"
+        }
+      ],
+      "direct_response": "load_82442424",
+      "translated_response": "load_88c05a00",
+      "passes_original_scoring": true,
+      "prefix_tokens": 86,
+      "suffix_tokens": 25,
+      "first_target_forward_call": {
+        "input_tokens": 25,
+        "cache_offsets_before": [
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86,
+          86
+        ]
+      },
+      "prefix_replayed_in_target": false
+    },
+    {
+      "case": {
+        "name": "long-context-40",
+        "context": "Remember: the release marker is OSPREY-D4269BBA.\nBackground note 0: regular maintenance proceeds according to the documented schedule.\nBackground note 1: regular maintenance proceeds according to the documented schedule.\nBackground note 2: regular maintenance proceeds according to the documented schedule.\nBackground note 3: regular maintenance proceeds according to the documented schedule.\nBackground note 4: regular maintenance proceeds according to the documented schedule.\nBackground note 5: regular maintenance proceeds according to the documented schedule.\nBackground note 6: regular maintenance proceeds according to the documented schedule.\nBackground note 7: regular maintenance proceeds according to the documented schedule.\nBackground note 8: regular maintenance proceeds according to the documented schedule.\nBackground note 9: regular maintenance proceeds according to the documented schedule.\nBackground note 10: regular maintenance proceeds according to the documented schedule.\nBackground note 11: regular maintenance proceeds according to the documented schedule.\nBackground note 12: regular maintenance proceeds according to the documented schedule.\nBackground note 13: regular maintenance proceeds according to the documented schedule.\nBackground note 14: regular maintenance proceeds according to the documented schedule.\nBackground note 15: regular maintenance proceeds according to the documented schedule.\nBackground note 16: regular maintenance proceeds according to the documented schedule.\nBackground note 17: regular maintenance proceeds according to the documented schedule.\nBackground note 18: regular maintenance proceeds according to the documented schedule.\nBackground note 19: regular maintenance proceeds according to the documented schedule.\nBackground note 20: regular maintenance proceeds according to the documented schedule.\nBackground note 21: regular maintenance proceeds according to the documented schedule.\nBackground note 22: regular maintenance proceeds according to the documented schedule.\nBackground note 23: regular maintenance proceeds according to the documented schedule.\nBackground note 24: regular maintenance proceeds according to the documented schedule.\nBackground note 25: regular maintenance proceeds according to the documented schedule.\nBackground note 26: regular maintenance proceeds according to the documented schedule.\nBackground note 27: regular maintenance proceeds according to the documented schedule.\nBackground note 28: regular maintenance proceeds according to the documented schedule.\nBackground note 29: regular maintenance proceeds according to the documented schedule.\nBackground note 30: regular maintenance proceeds according to the documented schedule.\nBackground note 31: regular maintenance proceeds according to the documented schedule.\nBackground note 32: regular maintenance proceeds according to the documented schedule.\nBackground note 33: regular maintenance proceeds according to the documented schedule.\nBackground note 34: regular maintenance proceeds according to the documented schedule.\nBackground note 35: regular maintenance proceeds according to the documented schedule.\nBackground note 36: regular maintenance proceeds according to the documented schedule.\nBackground note 37: regular maintenance proceeds according to the documented schedule.\nBackground note 38: regular maintenance proceeds according to the documented schedule.\nBackground note 39: regular maintenance proceeds according to the documented schedule.",
+        "question": "What is the exact release marker from the beginning of the conversation? Reply with just the marker.",
+        "expected": [
+          "OSPREY-D4269BBA"
+        ]
+      },
+      "source_messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant. Use the conversation history as the source of truth."
+        },
+        {
+          "role": "user",
+          "content": "Remember: the release marker is OSPREY-D4269BBA.\nBackground note 0: regular maintenance proceeds according to the documented schedule.\nBackground note 1: regular maintenance proceeds according to the documented schedule.\nBackground note 2: regular maintenance proceeds according to the documented schedule.\nBackground note 3: regular maintenance proceeds according to the documented schedule.\nBackground note 4: regular maintenance proceeds according to the documented schedule.\nBackground note 5: regular maintenance proceeds according to the documented schedule.\nBackground note 6: regular maintenance proceeds according to the documented schedule.\nBackground note 7: regular maintenance proceeds according to the documented schedule.\nBackground note 8: regular maintenance proceeds according to the documented schedule.\nBackground note 9: regular maintenance proceeds according to the documented schedule.\nBackground note 10: regular maintenance proceeds according to the documented schedule.\nBackground note 11: regular maintenance proceeds according to the documented schedule.\nBackground note 12: regular maintenance proceeds according to the documented schedule.\nBackground note 13: regular maintenance proceeds according to the documented schedule.\nBackground note 14: regular maintenance proceeds according to the documented schedule.\nBackground note 15: regular maintenance proceeds according to the documented schedule.\nBackground note 16: regular maintenance proceeds according to the documented schedule.\nBackground note 17: regular maintenance proceeds according to the documented schedule.\nBackground note 18: regular maintenance proceeds according to the documented schedule.\nBackground note 19: regular maintenance proceeds according to the documented schedule.\nBackground note 20: regular maintenance proceeds according to the documented schedule.\nBackground note 21: regular maintenance proceeds according to the documented schedule.\nBackground note 22: regular maintenance proceeds according to the documented schedule.\nBackground note 23: regular maintenance proceeds according to the documented schedule.\nBackground note 24: regular maintenance proceeds according to the documented schedule.\nBackground note 25: regular maintenance proceeds according to the documented schedule.\nBackground note 26: regular maintenance proceeds according to the documented schedule.\nBackground note 27: regular maintenance proceeds according to the documented schedule.\nBackground note 28: regular maintenance proceeds according to the documented schedule.\nBackground note 29: regular maintenance proceeds according to the documented schedule.\nBackground note 30: regular maintenance proceeds according to the documented schedule.\nBackground note 31: regular maintenance proceeds according to the documented schedule.\nBackground note 32: regular maintenance proceeds according to the documented schedule.\nBackground note 33: regular maintenance proceeds according to the documented schedule.\nBackground note 34: regular maintenance proceeds according to the documented schedule.\nBackground note 35: regular maintenance proceeds according to the documented schedule.\nBackground note 36: regular maintenance proceeds according to the documented schedule.\nBackground note 37: regular maintenance proceeds according to the documented schedule.\nBackground note 38: regular maintenance proceeds according to the documented schedule.\nBackground note 39: regular maintenance proceeds according to the documented schedule.\nReply only with READY."
+        },
+        {
+          "role": "assistant",
+          "content": "READY"
+        }
+      ],
+      "direct_response": "# Release Marker",
+      "translated_response": "OSREYD4269",
+      "passes_original_scoring": false,
+      "prefix_tokens": 644,
+      "suffix_tokens": 27,
+      "first_target_forward_call": {
+        "input_tokens": 27,
+        "cache_offsets_before": [
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644,
+          644
+        ]
+      },
+      "prefix_replayed_in_target": false
+    },
+    {
+      "case": {
+        "name": "long-context-160",
+        "context": "Remember: the release marker is OSPREY-1CD156EB.\nBackground note 0: regular maintenance proceeds according to the documented schedule.\nBackground note 1: regular maintenance proceeds according to the documented schedule.\nBackground note 2: regular maintenance proceeds according to the documented schedule.\nBackground note 3: regular maintenance proceeds according to the documented schedule.\nBackground note 4: regular maintenance proceeds according to the documented schedule.\nBackground note 5: regular maintenance proceeds according to the documented schedule.\nBackground note 6: regular maintenance proceeds according to the documented schedule.\nBackground note 7: regular maintenance proceeds according to the documented schedule.\nBackground note 8: regular maintenance proceeds according to the documented schedule.\nBackground note 9: regular maintenance proceeds according to the documented schedule.\nBackground note 10: regular maintenance proceeds according to the documented schedule.\nBackground note 11: regular maintenance proceeds according to the documented schedule.\nBackground note 12: regular maintenance proceeds according to the documented schedule.\nBackground note 13: regular maintenance proceeds according to the documented schedule.\nBackground note 14: regular maintenance proceeds according to the documented schedule.\nBackground note 15: regular maintenance proceeds according to the documented schedule.\nBackground note 16: regular maintenance proceeds according to the documented schedule.\nBackground note 17: regular maintenance proceeds according to the documented schedule.\nBackground note 18: regular maintenance proceeds according to the documented schedule.\nBackground note 19: regular maintenance proceeds according to the documented schedule.\nBackground note 20: regular maintenance proceeds according to the documented schedule.\nBackground note 21: regular maintenance proceeds according to the documented schedule.\nBackground note 22: regular maintenance proceeds according to the documented schedule.\nBackground note 23: regular maintenance proceeds according to the documented schedule.\nBackground note 24: regular maintenance proceeds according to the documented schedule.\nBackground note 25: regular maintenance proceeds according to the documented schedule.\nBackground note 26: regular maintenance proceeds according to the documented schedule.\nBackground note 27: regular maintenance proceeds according to the documented schedule.\nBackground note 28: regular maintenance proceeds according to the documented schedule.\nBackground note 29: regular maintenance proceeds according to the documented schedule.\nBackground note 30: regular maintenance proceeds according to the documented schedule.\nBackground note 31: regular maintenance proceeds according to the documented schedule.\nBackground note 32: regular maintenance proceeds according to the documented schedule.\nBackground note 33: regular maintenance proceeds according to the documented schedule.\nBackground note 34: regular maintenance proceeds according to the documented schedule.\nBackground note 35: regular maintenance proceeds according to the documented schedule.\nBackground note 36: regular maintenance proceeds according to the documented schedule.\nBackground note 37: regular maintenance proceeds according to the documented schedule.\nBackground note 38: regular maintenance proceeds according to the documented schedule.\nBackground note 39: regular maintenance proceeds according to the documented schedule.\nBackground note 40: regular maintenance proceeds according to the documented schedule.\nBackground note 41: regular maintenance proceeds according to the documented schedule.\nBackground note 42: regular maintenance proceeds according to the documented schedule.\nBackground note 43: regular maintenance proceeds according to the documented schedule.\nBackground note 44: regular maintenance proceeds according to the documented schedule.\nBackground note 45: regular maintenance proceeds according to the documented schedule.\nBackground note 46: regular maintenance proceeds according to the documented schedule.\nBackground note 47: regular maintenance proceeds according to the documented schedule.\nBackground note 48: regular maintenance proceeds according to the documented schedule.\nBackground note 49: regular maintenance proceeds according to the documented schedule.\nBackground note 50: regular maintenance proceeds according to the documented schedule.\nBackground note 51: regular maintenance proceeds according to the documented schedule.\nBackground note 52: regular maintenance proceeds according to the documented schedule.\nBackground note 53: regular maintenance proceeds according to the documented schedule.\nBackground note 54: regular maintenance proceeds according to the documented schedule.\nBackground note 55: regular maintenance proceeds according to the documented schedule.\nBackground note 56: regular maintenance proceeds according to the documented schedule.\nBackground note 57: regular maintenance proceeds according to the documented schedule.\nBackground note 58: regular maintenance proceeds according to the documented schedule.\nBackground note 59: regular maintenance proceeds according to the documented schedule.\nBackground note 60: regular maintenance proceeds according to the documented schedule.\nBackground note 61: regular maintenance proceeds according to the documented schedule.\nBackground note 62: regular maintenance proceeds according to the documented schedule.\nBackground note 63: regular maintenance proceeds according to the documented schedule.\nBackground note 64: regular maintenance proceeds according to the documented schedule.\nBackground note 65: regular maintenance proceeds according to the documented schedule.\nBackground note 66: regular maintenance proceeds according to the documented schedule.\nBackground note 67: regular maintenance proceeds according to the documented schedule.\nBackground note 68: regular maintenance proceeds according to the documented schedule.\nBackground note 69: regular maintenance proceeds according to the documented schedule.\nBackground note 70: regular maintenance proceeds according to the documented schedule.\nBackground note 71: regular maintenance proceeds according to the documented schedule.\nBackground note 72: regular maintenance proceeds according to the documented schedule.\nBackground note 73: regular maintenance proceeds according to the documented schedule.\nBackground note 74: regular maintenance proceeds according to the documented schedule.\nBackground note 75: regular maintenance proceeds according to the documented schedule.\nBackground note 76: regular maintenance proceeds according to the documented schedule.\nBackground note 77: regular maintenance proceeds according to the documented schedule.\nBackground note 78: regular maintenance proceeds according to the documented schedule.\nBackground note 79: regular maintenance proceeds according to the documented schedule.\nBackground note 80: regular maintenance proceeds according to the documented schedule.\nBackground note 81: regular maintenance proceeds according to the documented schedule.\nBackground note 82: regular maintenance proceeds according to the documented schedule.\nBackground note 83: regular maintenance proceeds according to the documented schedule.\nBackground note 84: regular maintenance proceeds according to the documented schedule.\nBackground note 85: regular maintenance proceeds according to the documented schedule.\nBackground note 86: regular maintenance proceeds according to the documented schedule.\nBackground note 87: regular maintenance proceeds according to the documented schedule.\nBackground note 88: regular maintenance proceeds according to the documented schedule.\nBackground note 89: regular maintenance proceeds according to the documented schedule.\nBackground note 90: regular maintenance proceeds according to the documented schedule.\nBackground note 91: regular maintenance proceeds according to the documented schedule.\nBackground note 92: regular maintenance proceeds according to the documented schedule.\nBackground note 93: regular maintenance proceeds according to the documented schedule.\nBackground note 94: regular maintenance proceeds according to the documented schedule.\nBackground note 95: regular maintenance proceeds according to the documented schedule.\nBackground note 96: regular maintenance proceeds according to the documented schedule.\nBackground note 97: regular maintenance proceeds according to the documented schedule.\nBackground note 98: regular maintenance proceeds according to the documented schedule.\nBackground note 99: regular maintenance proceeds according to the documented schedule.\nBackground note 100: regular maintenance proceeds according to the documented schedule.\nBackground note 101: regular maintenance proceeds according to the documented schedule.\nBackground note 102: regular maintenance proceeds according to the documented schedule.\nBackground note 103: regular maintenance proceeds according to the documented schedule.\nBackground note 104: regular maintenance proceeds according to the documented schedule.\nBackground note 105: regular maintenance proceeds according to the documented schedule.\nBackground note 106: regular maintenance proceeds according to the documented schedule.\nBackground note 107: regular maintenance proceeds according to the documented schedule.\nBackground note 108: regular maintenance proceeds according to the documented schedule.\nBackground note 109: regular maintenance proceeds according to the documented schedule.\nBackground note 110: regular maintenance proceeds according to the documented schedule.\nBackground note 111: regular maintenance proceeds according to the documented schedule.\nBackground note 112: regular maintenance proceeds according to the documented schedule.\nBackground note 113: regular maintenance proceeds according to the documented schedule.\nBackground note 114: regular maintenance proceeds according to the documented schedule.\nBackground note 115: regular maintenance proceeds according to the documented schedule.\nBackground note 116: regular maintenance proceeds according to the documented schedule.\nBackground note 117: regular maintenance proceeds according to the documented schedule.\nBackground note 118: regular maintenance proceeds according to the documented schedule.\nBackground note 119: regular maintenance proceeds according to the documented schedule.\nBackground note 120: regular maintenance proceeds according to the documented schedule.\nBackground note 121: regular maintenance proceeds according to the documented schedule.\nBackground note 122: regular maintenance proceeds according to the documented schedule.\nBackground note 123: regular maintenance proceeds according to the documented schedule.\nBackground note 124: regular maintenance proceeds according to the documented schedule.\nBackground note 125: regular maintenance proceeds according to the documented schedule.\nBackground note 126: regular maintenance proceeds according to the documented schedule.\nBackground note 127: regular maintenance proceeds according to the documented schedule.\nBackground note 128: regular maintenance proceeds according to the documented schedule.\nBackground note 129: regular maintenance proceeds according to the documented schedule.\nBackground note 130: regular maintenance proceeds according to the documented schedule.\nBackground note 131: regular maintenance proceeds according to the documented schedule.\nBackground note 132: regular maintenance proceeds according to the documented schedule.\nBackground note 133: regular maintenance proceeds according to the documented schedule.\nBackground note 134: regular maintenance proceeds according to the documented schedule.\nBackground note 135: regular maintenance proceeds according to the documented schedule.\nBackground note 136: regular maintenance proceeds according to the documented schedule.\nBackground note 137: regular maintenance proceeds according to the documented schedule.\nBackground note 138: regular maintenance proceeds according to the documented schedule.\nBackground note 139: regular maintenance proceeds according to the documented schedule.\nBackground note 140: regular maintenance proceeds according to the documented schedule.\nBackground note 141: regular maintenance proceeds according to the documented schedule.\nBackground note 142: regular maintenance proceeds according to the documented schedule.\nBackground note 143: regular maintenance proceeds according to the documented schedule.\nBackground note 144: regular maintenance proceeds according to the documented schedule.\nBackground note 145: regular maintenance proceeds according to the documented schedule.\nBackground note 146: regular maintenance proceeds according to the documented schedule.\nBackground note 147: regular maintenance proceeds according to the documented schedule.\nBackground note 148: regular maintenance proceeds according to the documented schedule.\nBackground note 149: regular maintenance proceeds according to the documented schedule.\nBackground note 150: regular maintenance proceeds according to the documented schedule.\nBackground note 151: regular maintenance proceeds according to the documented schedule.\nBackground note 152: regular maintenance proceeds according to the documented schedule.\nBackground note 153: regular maintenance proceeds according to the documented schedule.\nBackground note 154: regular maintenance proceeds according to the documented schedule.\nBackground note 155: regular maintenance proceeds according to the documented schedule.\nBackground note 156: regular maintenance proceeds according to the documented schedule.\nBackground note 157: regular maintenance proceeds according to the documented schedule.\nBackground note 158: regular maintenance proceeds according to the documented schedule.\nBackground note 159: regular maintenance proceeds according to the documented schedule.",
+        "question": "What is the exact release marker from the beginning of the conversation? Reply with just the marker.",
+        "expected": [
+          "OSPREY-1CD156EB"
+        ]
+      },
+      "source_messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant. Use the conversation history as the source of truth."
+        },
+        {
+          "role": "user",
+          "content": "Remember: the release marker is OSPREY-1CD156EB.\nBackground note 0: regular maintenance proceeds according to the documented schedule.\nBackground note 1: regular maintenance proceeds according to the documented schedule.\nBackground note 2: regular maintenance proceeds according to the documented schedule.\nBackground note 3: regular maintenance proceeds according to the documented schedule.\nBackground note 4: regular maintenance proceeds according to the documented schedule.\nBackground note 5: regular maintenance proceeds according to the documented schedule.\nBackground note 6: regular maintenance proceeds according to the documented schedule.\nBackground note 7: regular maintenance proceeds according to the documented schedule.\nBackground note 8: regular maintenance proceeds according to the documented schedule.\nBackground note 9: regular maintenance proceeds according to the documented schedule.\nBackground note 10: regular maintenance proceeds according to the documented schedule.\nBackground note 11: regular maintenance proceeds according to the documented schedule.\nBackground note 12: regular maintenance proceeds according to the documented schedule.\nBackground note 13: regular maintenance proceeds according to the documented schedule.\nBackground note 14: regular maintenance proceeds according to the documented schedule.\nBackground note 15: regular maintenance proceeds according to the documented schedule.\nBackground note 16: regular maintenance proceeds according to the documented schedule.\nBackground note 17: regular maintenance proceeds according to the documented schedule.\nBackground note 18: regular maintenance proceeds according to the documented schedule.\nBackground note 19: regular maintenance proceeds according to the documented schedule.\nBackground note 20: regular maintenance proceeds according to the documented schedule.\nBackground note 21: regular maintenance proceeds according to the documented schedule.\nBackground note 22: regular maintenance proceeds according to the documented schedule.\nBackground note 23: regular maintenance proceeds according to the documented schedule.\nBackground note 24: regular maintenance proceeds according to the documented schedule.\nBackground note 25: regular maintenance proceeds according to the documented schedule.\nBackground note 26: regular maintenance proceeds according to the documented schedule.\nBackground note 27: regular maintenance proceeds according to the documented schedule.\nBackground note 28: regular maintenance proceeds according to the documented schedule.\nBackground note 29: regular maintenance proceeds according to the documented schedule.\nBackground note 30: regular maintenance proceeds according to the documented schedule.\nBackground note 31: regular maintenance proceeds according to the documented schedule.\nBackground note 32: regular maintenance proceeds according to the documented schedule.\nBackground note 33: regular maintenance proceeds according to the documented schedule.\nBackground note 34: regular maintenance proceeds according to the documented schedule.\nBackground note 35: regular maintenance proceeds according to the documented schedule.\nBackground note 36: regular maintenance proceeds according to the documented schedule.\nBackground note 37: regular maintenance proceeds according to the documented schedule.\nBackground note 38: regular maintenance proceeds according to the documented schedule.\nBackground note 39: regular maintenance proceeds according to the documented schedule.\nBackground note 40: regular maintenance proceeds according to the documented schedule.\nBackground note 41: regular maintenance proceeds according to the documented schedule.\nBackground note 42: regular maintenance proceeds according to the documented schedule.\nBackground note 43: regular maintenance proceeds according to the documented schedule.\nBackground note 44: regular maintenance proceeds according to the documented schedule.\nBackground note 45: regular maintenance proceeds according to the documented schedule.\nBackground note 46: regular maintenance proceeds according to the documented schedule.\nBackground note 47: regular maintenance proceeds according to the documented schedule.\nBackground note 48: regular maintenance proceeds according to the documented schedule.\nBackground note 49: regular maintenance proceeds according to the documented schedule.\nBackground note 50: regular maintenance proceeds according to the documented schedule.\nBackground note 51: regular maintenance proceeds according to the documented schedule.\nBackground note 52: regular maintenance proceeds according to the documented schedule.\nBackground note 53: regular maintenance proceeds according to the documented schedule.\nBackground note 54: regular maintenance proceeds according to the documented schedule.\nBackground note 55: regular maintenance proceeds according to the documented schedule.\nBackground note 56: regular maintenance proceeds according to the documented schedule.\nBackground note 57: regular maintenance proceeds according to the documented schedule.\nBackground note 58: regular maintenance proceeds according to the documented schedule.\nBackground note 59: regular maintenance proceeds according to the documented schedule.\nBackground note 60: regular maintenance proceeds according to the documented schedule.\nBackground note 61: regular maintenance proceeds according to the documented schedule.\nBackground note 62: regular maintenance proceeds according to the documented schedule.\nBackground note 63: regular maintenance proceeds according to the documented schedule.\nBackground note 64: regular maintenance proceeds according to the documented schedule.\nBackground note 65: regular maintenance proceeds according to the documented schedule.\nBackground note 66: regular maintenance proceeds according to the documented schedule.\nBackground note 67: regular maintenance proceeds according to the documented schedule.\nBackground note 68: regular maintenance proceeds according to the documented schedule.\nBackground note 69: regular maintenance proceeds according to the documented schedule.\nBackground note 70: regular maintenance proceeds according to the documented schedule.\nBackground note 71: regular maintenance proceeds according to the documented schedule.\nBackground note 72: regular maintenance proceeds according to the documented schedule.\nBackground note 73: regular maintenance proceeds according to the documented schedule.\nBackground note 74: regular maintenance proceeds according to the documented schedule.\nBackground note 75: regular maintenance proceeds according to the documented schedule.\nBackground note 76: regular maintenance proceeds according to the documented schedule.\nBackground note 77: regular maintenance proceeds according to the documented schedule.\nBackground note 78: regular maintenance proceeds according to the documented schedule.\nBackground note 79: regular maintenance proceeds according to the documented schedule.\nBackground note 80: regular maintenance proceeds according to the documented schedule.\nBackground note 81: regular maintenance proceeds according to the documented schedule.\nBackground note 82: regular maintenance proceeds according to the documented schedule.\nBackground note 83: regular maintenance proceeds according to the documented schedule.\nBackground note 84: regular maintenance proceeds according to the documented schedule.\nBackground note 85: regular maintenance proceeds according to the documented schedule.\nBackground note 86: regular maintenance proceeds according to the documented schedule.\nBackground note 87: regular maintenance proceeds according to the documented schedule.\nBackground note 88: regular maintenance proceeds according to the documented schedule.\nBackground note 89: regular maintenance proceeds according to the documented schedule.\nBackground note 90: regular maintenance proceeds according to the documented schedule.\nBackground note 91: regular maintenance proceeds according to the documented schedule.\nBackground note 92: regular maintenance proceeds according to the documented schedule.\nBackground note 93: regular maintenance proceeds according to the documented schedule.\nBackground note 94: regular maintenance proceeds according to the documented schedule.\nBackground note 95: regular maintenance proceeds according to the documented schedule.\nBackground note 96: regular maintenance proceeds according to the documented schedule.\nBackground note 97: regular maintenance proceeds according to the documented schedule.\nBackground note 98: regular maintenance proceeds according to the documented schedule.\nBackground note 99: regular maintenance proceeds according to the documented schedule.\nBackground note 100: regular maintenance proceeds according to the documented schedule.\nBackground note 101: regular maintenance proceeds according to the documented schedule.\nBackground note 102: regular maintenance proceeds according to the documented schedule.\nBackground note 103: regular maintenance proceeds according to the documented schedule.\nBackground note 104: regular maintenance proceeds according to the documented schedule.\nBackground note 105: regular maintenance proceeds according to the documented schedule.\nBackground note 106: regular maintenance proceeds according to the documented schedule.\nBackground note 107: regular maintenance proceeds according to the documented schedule.\nBackground note 108: regular maintenance proceeds according to the documented schedule.\nBackground note 109: regular maintenance proceeds according to the documented schedule.\nBackground note 110: regular maintenance proceeds according to the documented schedule.\nBackground note 111: regular maintenance proceeds according to the documented schedule.\nBackground note 112: regular maintenance proceeds according to the documented schedule.\nBackground note 113: regular maintenance proceeds according to the documented schedule.\nBackground note 114: regular maintenance proceeds according to the documented schedule.\nBackground note 115: regular maintenance proceeds according to the documented schedule.\nBackground note 116: regular maintenance proceeds according to the documented schedule.\nBackground note 117: regular maintenance proceeds according to the documented schedule.\nBackground note 118: regular maintenance proceeds according to the documented schedule.\nBackground note 119: regular maintenance proceeds according to the documented schedule.\nBackground note 120: regular maintenance proceeds according to the documented schedule.\nBackground note 121: regular maintenance proceeds according to the documented schedule.\nBackground note 122: regular maintenance proceeds according to the documented schedule.\nBackground note 123: regular maintenance proceeds according to the documented schedule.\nBackground note 124: regular maintenance proceeds according to the documented schedule.\nBackground note 125: regular maintenance proceeds according to the documented schedule.\nBackground note 126: regular maintenance proceeds according to the documented schedule.\nBackground note 127: regular maintenance proceeds according to the documented schedule.\nBackground note 128: regular maintenance proceeds according to the documented schedule.\nBackground note 129: regular maintenance proceeds according to the documented schedule.\nBackground note 130: regular maintenance proceeds according to the documented schedule.\nBackground note 131: regular maintenance proceeds according to the documented schedule.\nBackground note 132: regular maintenance proceeds according to the documented schedule.\nBackground note 133: regular maintenance proceeds according to the documented schedule.\nBackground note 134: regular maintenance proceeds according to the documented schedule.\nBackground note 135: regular maintenance proceeds according to the documented schedule.\nBackground note 136: regular maintenance proceeds according to the documented schedule.\nBackground note 137: regular maintenance proceeds according to the documented schedule.\nBackground note 138: regular maintenance proceeds according to the documented schedule.\nBackground note 139: regular maintenance proceeds according to the documented schedule.\nBackground note 140: regular maintenance proceeds according to the documented schedule.\nBackground note 141: regular maintenance proceeds according to the documented schedule.\nBackground note 142: regular maintenance proceeds according to the documented schedule.\nBackground note 143: regular maintenance proceeds according to the documented schedule.\nBackground note 144: regular maintenance proceeds according to the documented schedule.\nBackground note 145: regular maintenance proceeds according to the documented schedule.\nBackground note 146: regular maintenance proceeds according to the documented schedule.\nBackground note 147: regular maintenance proceeds according to the documented schedule.\nBackground note 148: regular maintenance proceeds according to the documented schedule.\nBackground note 149: regular maintenance proceeds according to the documented schedule.\nBackground note 150: regular maintenance proceeds according to the documented schedule.\nBackground note 151: regular maintenance proceeds according to the documented schedule.\nBackground note 152: regular maintenance proceeds according to the documented schedule.\nBackground note 153: regular maintenance proceeds according to the documented schedule.\nBackground note 154: regular maintenance proceeds according to the documented schedule.\nBackground note 155: regular maintenance proceeds according to the documented schedule.\nBackground note 156: regular maintenance proceeds according to the documented schedule.\nBackground note 157: regular maintenance proceeds according to the documented schedule.\nBackground note 158: regular maintenance proceeds according to the documented schedule.\nBackground note 159: regular maintenance proceeds according to the documented schedule.\nReply only with READY."
+        },
+        {
+          "role": "assistant",
+          "content": "READY"
+        }
+      ],
+      "direct_response": "#1",
+      "translated_response": "The release marker from the beginning of the conversation.",
+      "passes_original_scoring": false,
+      "prefix_tokens": 2504,
+      "suffix_tokens": 27,
+      "first_target_forward_call": {
+        "input_tokens": 27,
+        "cache_offsets_before": [
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504,
+          2504
+        ]
+      },
+      "prefix_replayed_in_target": false
+    },
+    {
+      "case": {
+        "name": "updated-instruction",
+        "context": "The deployment marker was OLD-627A3FCF. Correction: replace it with NEW-DA4C540B. The old marker is obsolete; only the replacement is current.",
+        "question": "What is the current deployment marker after the correction? Reply with just the current marker.",
+        "expected": [
+          "NEW-DA4C540B"
+        ],
+        "forbidden": [
+          "OLD-627A3FCF"
+        ]
+      },
+      "source_messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful assistant. Use the conversation history as the source of truth."
+        },
+        {
+          "role": "user",
+          "content": "The deployment marker was OLD-627A3FCF. Correction: replace it with NEW-DA4C540B. The old marker is obsolete; only the replacement is current.\nReply only with READY."
+        },
+        {
+          "role": "assistant",
+          "content": "READY"
+        }
+      ],
+      "direct_response": "CURRENT Deployment Marker",
+      "translated_response": "NEW",
+      "passes_original_scoring": false,
+      "prefix_tokens": 78,
+      "suffix_tokens": 25,
+      "first_target_forward_call": {
+        "input_tokens": 25,
+        "cache_offsets_before": [
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78,
+          78
+        ]
+      },
+      "prefix_replayed_in_target": false
+    }
+  ]
+}

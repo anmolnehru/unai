@@ -1,0 +1,115 @@
+{
+  "name": "code-identifier-2",
+  "case": {
+    "name": "code-identifier-2",
+    "context": "Our Python module contains:\n```python\ndef load_88c05a00():\n    pool_6b7cf965 = 24\n    return pool_6b7cf965\n```",
+    "question": "What is the exact function name in the Python module? Reply with just its identifier.",
+    "expected": ["load_88c05a00"]
+  },
+  "source_messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant. Use the conversation history as the source of truth."
+    },
+    {
+      "role": "user",
+      "content": "Our Python module contains:\n```python\ndef load_88c05a00():\n    pool_6b7cf965 = 24\n    return pool_6b7cf965\n```\nReply only with READY."
+    },
+    {
+      "role": "assistant",
+      "content": "READY"
+    }
+  ],
+  "responses": {
+    "transfer": "load_82442424",
+    "target_full_context": "load_88c05a00",
+    "target_restored": "load_88c05a00",
+    "target_no_context": "`math`",
+    "source_restored": "load_88c05a00",
+    "source_native": "load_88c05a00"
+  },
+  "correct": {
+    "transfer": false,
+    "target_full_context": true,
+    "target_restored": true,
+    "target_no_context": false,
+    "source_restored": true,
+    "source_native": true
+  },
+  "prefix_tokens": 86,
+  "suffix_tokens": 25,
+  "transfer_forward_calls": [
+    {
+      "input_tokens": 25,
+      "cache_offsets_before": [86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111, 111]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114, 114]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119]
+    },
+    {
+      "input_tokens": 1,
+      "cache_offsets_before": [120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120]
+    }
+  ],
+  "controls": {
+    "target_native_full_context": {
+      "argmax_matches": true,
+      "max_absolute_logit_difference": 8.427703857421875,
+      "mean_absolute_logit_difference": 2.710850238800049
+    },
+    "empty_cache_suffix_only": {
+      "argmax_matches": false,
+      "max_absolute_logit_difference": 9.9453125,
+      "mean_absolute_logit_difference": 1.4635310173034668
+    },
+    "native_forward_calls": [
+      {
+        "input_tokens": 111,
+        "cache_offsets_before": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    ],
+    "empty_forward_calls": [
+      {
+        "input_tokens": 25,
+        "cache_offsets_before": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    ],
+    "semantic_equivalence_proven": false
+  },
+  "bundle_sha256": "1e8ba34f9b8dcf73cd38a163fe5f2b99a297a054e1ce09c42c9c33d84048e843",
+  "same_checkpoint_generated_tokens_match_native": true,
+  "target_restored_generated_tokens_match_native": true
+}
