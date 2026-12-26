@@ -4,6 +4,8 @@ Session-context transfer across AI harnesses and experimental KV-cache transfer 
 
 UnAI packages a session as a durable context bundle, then restores it through a native adapter. The bundle keeps both a common event stream and the source runtime's original records, so cross-harness imports can be useful without throwing away details the common format cannot express.
 
+[UnAI presentation (Google Slides)](https://docs.google.com/presentation/d/1ONscl9Yk_4zTxQHHQ9h4-ERWCLmqWoCvWqwOrgHkcYA/view)
+
 ## Repository scope
 
 This repository contains two related lines of work:
